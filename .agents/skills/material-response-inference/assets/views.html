@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>@@TITLE@@</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#252e2b;background:#fdfcf9;font:16px/1.7 system-ui,"PingFang SC",sans-serif;overflow-wrap:anywhere}
+main{width:min(1120px,92%);margin:0 auto;padding:42px 0 80px}
+header{border-top:3px solid #264f49;padding-top:16px}header p{font-size:18px;max-width:54em}
+h1,h2{font-family:Georgia,"Songti SC",serif;line-height:1.32}h1{font-size:clamp(26px,4vw,40px);margin:14px 0}h2{font-size:24px;margin:0 0 12px}
+small,.sub,figcaption{display:block;font-size:14px;color:#58655e}aside{display:flex;gap:24px;background:#eaf1ec;padding:16px 22px;margin:26px 0 34px}
+aside b{color:#23564c;flex:none}section{margin:42px 0}a,.reported,.consistent{color:#086150}
+.ref{display:inline-block;margin:2px 3px 0;font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap;text-underline-offset:3px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px}
+td,th{vertical-align:top;text-align:left;padding:14px 12px;border-bottom:1px solid #dadfd9;min-width:11em;max-width:34em}
+th,.actors{background:#eef0ea}td:first-child,th:first-child{min-width:8em}tr:nth-child(even){background:#f6f6f1}
+.partial,.analogy,.inferred{color:#885a16}.conflict{color:#a23931}.unknown{color:#646967}
+.lanes{min-width:calc(148px * var(--n));background:linear-gradient(to right,transparent calc(50% - .5px),#ced7cd 50%,transparent calc(50% + 1px)) 0 0/calc(100% / var(--n)) 100%}
+.actors{display:grid;grid-template-columns:repeat(var(--n),1fr);text-align:center}.actors b{padding:12px;border-right:2px solid #fdfcf9}
+.lane{position:relative;padding:37px 12px 12px;border-bottom:1px solid #dee3da}.lane i{position:absolute;top:21px;border-top:2px dashed}
+.lane.reported i,.lane.conflict i{border-top-style:solid}.lane i:after{content:"";position:absolute;top:-6px;border:5px solid transparent}
+.forward:after{right:-2px;border-left:10px solid currentColor!important}.reverse:after{left:-2px;border-right:10px solid currentColor!important}
+.lane div{display:inline-block;color:#252e2b;background:#fdfcf9;padding:2px 10px}.lane strong{color:inherit}
+.lane small,li small{margin-top:3px}ol{margin:0;padding-left:20px}li+li{margin-top:12px}
+figure{max-width:720px;margin:0}svg{display:block;width:100%;fill:#165d52}svg text{text-anchor:middle;font-size:13px}
+details,article{border-top:1px solid #d4dbd2;padding:14px 0}details details{margin-left:16px}summary{cursor:pointer;font-weight:600}summary:hover{color:#086150}
+details[open]>summary{margin-bottom:16px}article p{margin:7px 0}article:target{background:#eff2e9}
+dialog{width:min(600px,92vw);max-height:85vh;background:#fdfcf9;color:inherit;border:0;padding:24px;box-shadow:0 14px 70px #122d2326}
+dialog::backdrop{background:#14271f66}dialog button{float:right;background:none;border:1px solid #bdc9bf;padding:6px 14px;font:inherit;color:inherit;cursor:pointer}
+dialog article{clear:both;border:0}dialog form{margin-bottom:20px}
+@media(max-width:620px){main{padding-top:22px}aside{display:block;padding:14px}header p{font-size:16px}td,th{padding:10px;min-width:10em}td:first-child,th:first-child{min-width:6em}}
+@media screen and (max-width:740px){
+.stage-table thead{display:none}.stage-table table,.stage-table tbody,.stage-table tr,.stage-table td{display:block;width:100%;max-width:none}
+.stage-table td{border:0;padding:8px 12px}.stage-table td:first-child{background:#eef0ea}
+.stage-table tr{padding-bottom:14px}.stage-table td:nth-child(n+3)::before{content:attr(data-label);color:#52635d;display:block;font-size:14px;border-top:1px solid #dadfd9;padding:8px 0 3px}
+.stage-table td br{display:none}.stage-table td b{margin-right:8px}
+}
+@media print{body{font-size:10pt;background:white}main{width:100%;padding:0}td,th{min-width:0!important;font-size:9pt;padding:6px}.lanes{min-width:0}.lane,tr,article,figure,aside{break-inside:avoid}.scroll{overflow:visible}summary,h2{break-after:avoid}dialog{display:none}}
+</style>
+<main>@@BODY@@</main>
+<dialog aria-label="原始记录与来源"><form method="dialog"><button autofocus>关闭</button>记录与出处</form><div></div></dialog>
+<script>
+const box=document.querySelector('dialog');
+document.addEventListener('click',event=>{
+  const link=event.target.closest('a.ref');
+  if(!link||event.metaKey||event.ctrlKey||event.shiftKey)return;
+  const entry=document.getElementById(link.hash.slice(1));
+  if(!entry)return;
+  if(!box.showModal){entry.closest('details').open=true;return}
+  event.preventDefault();
+  const copy=entry.cloneNode(true);
+  copy.removeAttribute('id');
+  box.querySelector('div').replaceChildren(copy);
+  box.showModal();
+  box.scrollTop=0;
+});
+box.addEventListener('click',event=>{if(event.target===box)box.close()});
+</script></html>

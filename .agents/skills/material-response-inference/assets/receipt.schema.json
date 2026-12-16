@@ -1,0 +1,12 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "type":"object","additionalProperties":false,
+  "required":["message","history","workspace","notes"],
+  "properties":{
+    "message":{"type":"string"},
+    "history":{"enum":["none","unverified","inherited","not_started"]},
+    "workspace":{"enum":["verified","unverified","exposed"]},
+    "trace":{"type":"string","pattern":"\\S"},
+    "notes":{"type":"string","pattern":"\\S"}
+  }
+}

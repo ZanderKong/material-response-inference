@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "path",
+    "message",
+    "input",
+    "budget",
+    "history",
+    "isolated",
+    "notes"
+  ],
+  "properties": {
+    "path": {
+      "enum": [
+        "A",
+        "B"
+      ]
+    },
+    "message": {
+      "type": "string"
+    },
+    "input": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "\\S"
+      }
+    },
+    "budget": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "history": {
+      "enum": [
+        "none",
+        "unverified",
+        "inherited",
+        "not_started"
+      ]
+    },
+    "isolated": {
+      "type": "boolean"
+    },
+    "notes": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,7 @@
+独立搜索多种可区分的解释及反证，记录真实检索词、来源、查阅范围、样品、单位和条件。最终只返回一个 JSON 对象，不能有说明。必填字段如下，空集合写 [] 或 {}，用中文叙述。
+status 为 completed 或 partial 或 blocked。input_summary 原样复制 input 数组。usage 字符串说明实际用量。queries 为 {query,tool,date,outcome} 数组，date 为今天的 ISO 日期，记录未命中和受阻。stop_reason 字符串。gaps 字符串数组。
+用本路编号加连字符再加 S1、E1、M1、C1 等作为来源、证据、机理、候选的 id，只能引用本路编号。下列四个顶层字段均为数组。不要额外加字段。
+sources 每项 {id,kind,title,url}，kind 为 paper/patent/web/other，可加 doi，专利加 publication 公开号。
+evidence 每项 {id,source_id,access,locator,statement,role,conditions,limitations,basis}。access 为 metadata/search_snippet/abstract/full_text_excerpt/full_text。role 为 support/counter/background，前两种访问等级只能作 background，不可列入支持或反证。basis 为 experiment/author_interpretation/calculation/patent_disclosure/product_documentation/other。专利正文加 section_type 为 claims/description/worked_example/prophetic_example。locator 给出章节或图表等定位。
+mechanisms 每项 {id,kind,description,conditions,uncertainties,support_ids,counter_ids,evidence_links}，可用空数组表示无独立机理记录。
+candidates 每项 {id,label,kind,basis,reasoning,conditions,uncertainties,mechanism_ids,support_ids,counter_ids,evidence_links}。kind 为 reaction/process/mechanism/structure/functional_group/substance/composition/fabrication。basis 为 reported/analogy/hypothesis，仅直接支持该候选本身的原始证据可用 reported，类比明确可迁移环节及边界。conditions、limitations、uncertainties 及所有 _ids 都是字符串数组。evidence_links 是对象，其键恰好为该项支持与反证 ID 的并集，值是各证据对本命题的支持或反对理由。没有证据时保留可检验推断，禁止编造引用。不按发现顺序排名。

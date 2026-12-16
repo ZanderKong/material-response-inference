@@ -1,0 +1,4 @@
+interface:
+  display_name: "材料响应逆向推断"
+  short_description: "从零散表征和工况线索独立取证，筛选可能的原料、组成与制法"
+  default_prompt: "使用 $material-response-inference 整理现有资料，规划独立研究路径，筛选候选方案并给出区分它们的验证方向。"

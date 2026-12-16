@@ -1,0 +1,454 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mri.invalid/report-v3.schema.json",
+  "type": "object",
+  "title": "Material Response Inference V2.0 / report 3",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "goal",
+    "observations",
+    "facts",
+    "isolation",
+    "paths",
+    "fusion_plan",
+    "source_groups",
+    "fused_candidates",
+    "screening",
+    "validation_directions",
+    "revision",
+    "predictions",
+    "summary"
+  ],
+  "properties": {
+    "review_mode": {"enum":["not_started","unverified","independent"]},
+    "holdout_results": {
+      "type":"array","items":{"type":"object","additionalProperties":false,
+        "required":["record","prediction","result","reason"],
+        "properties":{"record":{"type":"string","pattern":"\\S"},
+          "prediction":{"type":"integer","minimum":1},
+          "result":{"enum":["expected","alternative","inconclusive","other"]},
+          "reason":{"type":"string","pattern":"\\S"}}}
+    },
+    "version": {
+      "const": 3
+    },
+    "goal": {
+      "$ref": "report-v2.schema.json#/properties/goal"
+    },
+    "observations": {
+      "type": "array",
+      "items": {
+        "$ref": "report-v2.schema.json#/properties/observations/items"
+      }
+    },
+    "facts": {
+      "$ref": "report-v2.schema.json#/properties/facts"
+    },
+    "isolation": {
+      "$ref": "report-v2.schema.json#/properties/isolation"
+    },
+    "paths": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^P[1-9][0-9]*$"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/path"
+      }
+    },
+    "fusion_plan": {
+      "$ref": "report-v2.schema.json#/properties/fusion_plan"
+    },
+    "source_groups": {
+      "$ref": "report-v2.schema.json#/properties/source_groups"
+    },
+    "fused_candidates": {
+      "$ref": "report-v2.schema.json#/properties/fused_candidates"
+    },
+    "screening": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/assessment"
+      }
+    },
+    "validation_directions": {
+      "$ref": "report-v2.schema.json#/properties/validation_directions"
+    },
+    "limitations": {
+      "$ref": "report-v2.schema.json#/properties/limitations"
+    },
+    "review_hypotheses": {
+      "$ref": "report-v2.schema.json#/properties/review_hypotheses"
+    },
+    "review": {
+      "$ref": "report-v2.schema.json#/properties/review"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "predictions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "candidate_id": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "rivals": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "\\S"
+            }
+          },
+          "observable": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "expected": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "alternative": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "inconclusive": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "cost": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "holdout_ids": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "\\S"
+            }
+          }
+        },
+        "required": [
+          "candidate_id",
+          "rivals",
+          "observable",
+          "expected",
+          "alternative",
+          "inconclusive"
+        ]
+      }
+    },
+    "summary": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "intake_snapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["snapshot_version", "snapshot_sha256"],
+      "properties": {
+        "snapshot_version": {"type": "integer", "minimum": 1},
+        "snapshot_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "confirmed_at": {"type": "string"},
+        "channel": {"type": "string"},
+        "entry_versions": {"type": "object", "additionalProperties": {"type": "integer", "minimum": 1}}
+      }
+    },
+    "invalidated_entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["entry_id", "reason"],
+        "properties": {
+          "entry_id": {"type": "string", "pattern": "\\S"},
+          "reason": {"type": "string", "pattern": "\\S"},
+          "invalidated_at": {"type": "string"},
+          "affected_routes": {"type": "array", "items": {"type": "string"}},
+          "affected_candidates": {"type": "array", "items": {"type": "string"}},
+          "retained_literature_ids": {"type": "array", "items": {"type": "string"}}
+        }
+      }
+    },
+    "premise_checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["candidate_id", "tier", "key_premise_ids", "without_premise_outcome", "independent_sources"],
+        "properties": {
+          "candidate_id": {"type": "string", "pattern": "\\S"},
+          "tier": {"enum": ["priority", "conditional", "insufficient", "excluded"]},
+          "key_premise_ids": {"type": "array", "minItems": 1, "items": {"type": "string", "pattern": "\\S"}},
+          "without_premise_outcome": {"type": "string", "pattern": "\\S"},
+          "independent_sources": {"type": "array", "items": {"type": "string", "pattern": "\\S"}},
+          "single_premise_only": {"type": "boolean"}
+        }
+      }
+    }
+  },
+  "$defs": {
+    "path": {
+      "type": "object",
+      "required": [
+        "status",
+        "input_summary",
+        "queries",
+        "stop_reason",
+        "gaps",
+        "sources",
+        "evidence",
+        "mechanisms",
+        "candidates",
+        "usage"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "completed",
+            "partial",
+            "blocked",
+            "skipped"
+          ]
+        },
+        "input_summary": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "minItems": 0
+        },
+        "queries": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "query",
+              "tool",
+              "date",
+              "outcome"
+            ],
+            "properties": {
+              "query": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              "tool": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              "date": {
+                "type": "string",
+                "format": "date"
+              },
+              "outcome": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              }
+            },
+            "additionalProperties": false
+          },
+          "minItems": 0
+        },
+        "stop_reason": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "gaps": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "minItems": 0
+        },
+        "sources": {
+          "$ref": "report-v2.schema.json#/$defs/path/properties/sources"
+        },
+        "evidence": {
+          "$ref": "report-v2.schema.json#/$defs/path/properties/evidence"
+        },
+        "mechanisms": {
+          "$ref": "report-v2.schema.json#/$defs/path/properties/mechanisms"
+        },
+        "candidates": {
+          "$ref": "report-v2.schema.json#/$defs/path/properties/candidates"
+        },
+        "usage": {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      },
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "completed"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "queries": {
+                "minItems": 1
+              },
+              "input_summary": {
+                "minItems": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "skipped"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "input_summary": {
+                "maxItems": 0
+              },
+              "queries": {
+                "maxItems": 0
+              },
+              "sources": {
+                "maxItems": 0
+              },
+              "evidence": {
+                "maxItems": 0
+              },
+              "mechanisms": {
+                "maxItems": 0
+              },
+              "candidates": {
+                "maxItems": 0
+              }
+            }
+          }
+        }
+      ]
+    },
+    "assessment": {
+      "type": "object",
+      "required": [
+        "candidate_id",
+        "tier",
+        "reason",
+        "fact_ids",
+        "observation_ids",
+        "evidence_ids",
+        "counterargument"
+      ],
+      "properties": {
+        "candidate_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+        },
+        "tier": {
+          "enum": [
+            "priority",
+            "conditional",
+            "insufficient",
+            "excluded"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "fact_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "observation_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "evidence_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "next_check": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "comparison": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "conflict": {
+          "type": "object",
+          "required": [
+            "fact_id",
+            "condition",
+            "reason"
+          ],
+          "properties": {
+            "fact_id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+            },
+            "condition": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            }
+          },
+          "additionalProperties": false
+        },
+        "derivation": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "counterargument": {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

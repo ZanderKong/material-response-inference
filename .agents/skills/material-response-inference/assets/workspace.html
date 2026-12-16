@@ -1,0 +1,1055 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Material Response Inference · 本地研究工作台</title>
+<style>
+*{box-sizing:border-box}
+body{font:15px/1.62 -apple-system,BlinkMacSystemFont,"PingFang SC","Segoe UI",sans-serif;color:#192e31;background:#f6f7f5;margin:0}
+main{max-width:1180px;margin:auto;padding:22px}
+header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+small,.muted{font-size:13px;color:#54696b}
+h1{font-size:23px;margin:0}
+h2{font-size:17px;margin:0 0 10px}
+h3{font-size:15px;margin:12px 0 6px}
+nav{justify-content:flex-start;margin:16px 0;border-bottom:1px solid #cbd6d1;gap:22px}
+button,select,input[type=text],textarea,.btn-file{font:inherit;color:inherit;border:1px solid #cbd6d1;background:#fff;border-radius:6px;padding:6px 12px}
+button,select,.btn-file,summary{cursor:pointer}
+button:hover,.btn-file:hover{background:#edf5f2}
+nav button{background:none;border:none;padding:8px 0;border-radius:0;color:#617072;border-bottom:3px solid transparent}
+nav button.on{color:#006254;border-color:#006254;font-weight:600}
+.solid{background:#006254;color:#fff;border-color:#006254}
+.solid:hover{background:#004f44}
+.warn-btn{background:#9a3412;color:#fff;border-color:#9a3412}
+.warn-btn:hover{background:#7c2d12}
+.cols{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);align-items:start;gap:18px}
+article,.card{background:#fff;border:1px solid #d8e1de;padding:16px;border-radius:10px;min-width:0;margin-bottom:14px}
+.strip{color:#804306;background:#fff4dc;padding:10px 14px;border-radius:6px;margin:12px 0;font-size:14px}
+.strip.ok{color:#0f5132;background:#e6f4ea}
+.strip.err{color:#842029;background:#f8d7da}
+label{display:block;margin-bottom:8px;font-size:14px}
+textarea,input[type=text]{width:100%;margin-top:4px}
+textarea{resize:vertical;min-height:66px}
+select{max-width:100%;font-size:14px}
+.tag{font-size:12px;background:#e9f3f0;color:#126354;padding:2px 8px;border-radius:4px;display:inline-block}
+.tag.warn{background:#fff4dc;color:#804306}
+.tag.err{background:#f8d7da;color:#842029}
+.list{display:grid;gap:7px}
+.list-item{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;border:1px solid #dce4e1;border-left:4px solid #dce4e1;padding:9px 11px;border-radius:6px;background:#fff;cursor:pointer}
+.list-item.sel{background:#eaf5f1;border-left-color:#006254}
+.item{border-top:1px solid #dfe6e4;padding:12px 0}
+.item:first-of-type{border-top:0}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{border-bottom:1px solid #e4eae7;padding:8px 6px;text-align:left;vertical-align:top}
+th{color:#496163;font-weight:600;background:#fafbf9}
+.scroll{overflow-x:auto}
+.dropzone{border:2px dashed #b9ccc5;border-radius:8px;padding:14px;text-align:center;color:#4a6365;margin-bottom:12px}
+.dropzone.over{background:#e9f3f0;border-color:#006254}
+.zoom-box{overflow:auto;max-height:420px;border:1px solid #e2e8e6;border-radius:6px;background:#fafbf9;padding:6px}
+.zoom-box img{display:block;transform-origin:top left;max-width:100%}
+#lanechart{overflow-x:auto;margin:12px 0;position:relative}
+.laneRow{display:grid;width:100%;grid-template-columns:168px 1fr 90px;align-items:center;min-width:660px;text-align:left;border:0;border-top:1px solid #e7ebe8;padding:0;border-radius:0;line-height:1.3;height:44px;font-size:14px;background:transparent}
+.laneRow>b{padding-left:6px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.laneRow>small{text-align:right;padding-right:6px;font-variant-numeric:tabular-nums}
+.laneRow.mark{background:#eff6f4}
+.laneRow.rel{background:#fff8e6}
+.laneRow.head{color:#687b78;font-size:12px;border:0;height:28px}
+.track{position:relative;height:100%;background:repeating-linear-gradient(90deg,#e6eeeb 0 1px,transparent 1px 12.5%)}
+.track i{position:absolute;top:28%;height:44%;border-radius:3px;min-width:3px}
+.track em{position:absolute;top:5px;font-style:normal}
+.track u{position:absolute;top:0;height:100%;border-left:1px dashed #ab8d58}
+.track span.cur{position:absolute;top:0;height:100%;border-left:1px solid #152b2a}
+.dot{display:inline-block;width:11px;height:9px;margin-right:4px;border-radius:2px}
+.foot{margin:18px 0;font-size:13px;color:#5a6b6c}
+[hidden]{display:none!important}
+@media(max-width:780px){
+  .cols{grid-template-columns:1fr}
+  main{padding:14px}
+  article,.card{padding:12px}
+  nav{gap:14px}
+  .laneRow>b{position:sticky;left:0;background:#fafbf9;z-index:2;height:100%;display:flex;align-items:center}
+}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1 id="projTitle">材料逆向研究 · 本地工作台</h1>
+      <small id="projMeta">加载中…</small>
+    </div>
+    <div class="row">
+      <span class="tag" id="modeBadge">模式检测中</span>
+      <button id="refreshBtn">刷新</button>
+    </div>
+  </header>
+
+  <nav id="tabs">
+    <button class="on" data-tab="intake">资料核对</button>
+    <button data-tab="settings">研究设置与派发</button>
+    <button data-tab="progress">调研进度</button>
+    <button data-tab="pending">待处理 <span id="pendingCount" class="tag warn" hidden>0</span></button>
+    <button data-tab="deliverables">成果与溯源</button>
+  </nav>
+
+  <div id="banner" class="strip" hidden role="status"></div>
+
+  <!-- TAB 1: INTAKE -->
+  <section id="tab-intake">
+    <div class="row" style="margin-bottom:10px">
+      <div class="row">
+        <select id="filterArtifact"><option value="">全部原件</option></select>
+        <select id="filterSample"><option value="">全部样品</option></select>
+        <select id="filterState">
+          <option value="">全部状态</option>
+          <option value="pending">待核对</option>
+          <option value="stale">已变更待重核</option>
+          <option value="decided">已处置</option>
+        </select>
+      </div>
+      <div class="row">
+        <button id="bulkUnusedBtn">批量暂不使用</button>
+        <button id="bulkLocalBtn">批量仅本地筛选</button>
+        <button id="confirmBtn" class="solid">确认生效版本</button>
+      </div>
+    </div>
+
+    <div class="cols">
+      <div>
+        <article>
+          <div class="row">
+            <h2>原件与条目列表</h2>
+            <label class="btn-file">导入原件<input type="file" id="fileInput" hidden multiple></label>
+          </div>
+          <div id="dropzone" class="dropzone">拖放图片、PDF、表格或文本到此导入（仅本地保存，不自动上传外网）</div>
+          <div id="artifactViewer" class="item" hidden>
+            <div class="row">
+              <strong id="artTitle"></strong>
+              <div class="row">
+                <button id="zoomOutBtn">-</button>
+                <button id="zoomResetBtn">100%</button>
+                <button id="zoomInBtn">+</button>
+                <a id="artOpenLink" target="_blank" rel="noopener noreferrer" class="tag">打开原件</a>
+              </div>
+            </div>
+            <div id="artPreview" class="zoom-box" style="margin-top:8px"></div>
+            <div id="artRegions" style="margin-top:8px"></div>
+          </div>
+          <div class="item">
+            <div class="row"><strong>条目清单</strong><small id="entryCounter"></small></div>
+            <div id="entryList" class="list" style="margin-top:8px"></div>
+          </div>
+        </article>
+      </div>
+
+      <div>
+        <article id="entryEditor">
+          <h2>条目核对与授权</h2>
+          <p class="muted" id="editorEmpty">请选择左侧条目进行核对。</p>
+          <div id="editorForm" hidden>
+            <div class="row">
+              <strong id="edId"></strong>
+              <span class="tag" id="edVersion"></span>
+            </div>
+            <small id="edLocator" class="muted"></small>
+            <div class="item">
+              <label>原件原文 / 口述原话<textarea id="edOriginal" readonly></textarea></label>
+              <label>AI 转写（供核对）<textarea id="edAi" readonly></textarea></label>
+              <label>进一步解析（归属 / 计算，独立于转写）<textarea id="edInterp" readonly></textarea></label>
+              <div id="edDoubts" class="strip" hidden></div>
+              <label>用户修订表述<textarea id="edRev"></textarea></label>
+            </div>
+            <div class="item">
+              <div class="row">
+                <label style="flex:1">样品归属
+                  <select id="edAttr">
+                    <option value="belongs">属于目标样品</option>
+                    <option value="not_belongs">不属于目标样品</option>
+                    <option value="unknown">归属未知</option>
+                    <option value="cross_sample_conflict">跨样品冲突</option>
+                  </select>
+                </label>
+                <label style="flex:1">证据强度（不随确认自动升级）
+                  <select id="edStatus">
+                    <option value="confirmed">confirmed · 实测确认</option>
+                    <option value="user_hypothesis">user_hypothesis · 用户假设</option>
+                    <option value="uncertain">uncertain · 存疑</option>
+                    <option value="unknown">unknown · 未知</option>
+                    <option value="not_detected">not_detected · 未检出</option>
+                    <option value="not_reported">not_reported · 未报告</option>
+                    <option value="partial_report">partial_report · 部分报告</option>
+                    <option value="conflicting">conflicting · 存在冲突</option>
+                    <option value="inference">inference · 推断</option>
+                    <option value="failed">failed · 测试失败</option>
+                    <option value="target">target · 目标性能</option>
+                  </select>
+                </label>
+              </div>
+              <div class="row">
+                <label style="flex:1">核对处置
+                  <select id="edDisp">
+                    <option value="pending">pending · 待核对</option>
+                    <option value="confirmed">confirmed · 已核对</option>
+                    <option value="keep_unknown">keep_unknown · 保留未知</option>
+                    <option value="unused">unused · 暂不使用</option>
+                  </select>
+                </label>
+                <label style="flex:1">信息用途（六类 + 暂不使用）
+                  <select id="edUse">
+                    <option value="planning">planning · 仅规划</option>
+                    <option value="search">search · 主检索</option>
+                    <option value="assist">assist · 辅助条件</option>
+                    <option value="fusion">fusion · 仅融合</option>
+                    <option value="screening">screening · 仅筛选</option>
+                    <option value="holdout">holdout · 留出验证</option>
+                    <option value="unused">unused · 暂不使用</option>
+                  </select>
+                </label>
+              </div>
+              <label>外发权限（默认关闭）
+                <select id="edAudience">
+                  <option value="local_only">local_only · 仅本地使用</option>
+                  <option value="public_search">public_search · 允许公开检索</option>
+                  <option value="external_review">external_review · 允许公开检索及外部复核</option>
+                </select>
+              </label>
+              <div id="edPublicBox" hidden>
+                <label>允许公开检索的表述<textarea id="edPublic" placeholder="只写获准公开的等义表述，不得擅自推出新样品属性"></textarea></label>
+              </div>
+              <div class="row" style="margin-top:10px">
+                <button id="saveEntryBtn" class="solid">保存本条修订与决定</button>
+                <span id="edFeedback" class="muted"></span>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: SETTINGS & PREVIEW -->
+  <section id="tab-settings" hidden>
+    <div class="cols">
+      <article>
+        <h2>研究设置</h2>
+        <label>研究目标<textarea id="setGoal"></textarea></label>
+        <div class="row">
+          <label style="flex:1">搜索范围
+            <select id="setScope">
+              <option value="quick">快速</option>
+              <option value="balanced">均衡（默认）</option>
+              <option value="deep">深度</option>
+            </select>
+          </label>
+          <label style="flex:1">查证深度
+            <select id="setVerif">
+              <option value="quick">快速</option>
+              <option value="balanced">均衡（默认）</option>
+              <option value="deep">深度</option>
+            </select>
+          </label>
+        </div>
+        <p class="muted">不默认限制预算、路径或轮次；仅展示实际可见用量，未知费用不估填。</p>
+        <div class="row">
+          <button id="saveSettingsBtn" class="solid">保存设置</button>
+          <button id="exportDraftBtn">导出核对草稿 JSON</button>
+          <label class="btn-file">导入草稿 JSON<input type="file" id="importDraftInput" accept=".json" hidden></label>
+        </div>
+      </article>
+      <article>
+        <h2>本轮公开表述与派发预览</h2>
+        <div id="publicSummaryBox" class="muted">暂无获准公开检索的条目。</div>
+        <div class="item">
+          <h3>计划路径预览</h3>
+          <div id="routePreviewBox" class="muted">确认生效快照后显示实际派发预览。</div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- TAB 3: PROGRESS SWIMLANES -->
+  <section id="tab-progress" hidden>
+    <article>
+      <div class="row">
+        <div>
+          <h2 id="laneTitle">调研进度 · 泳道时间图</h2>
+          <small id="laneMeta">等待事件日志…</small>
+        </div>
+        <div class="row">
+          <select id="runSelector" hidden></select>
+          <button id="toggleClockBtn">切换：折叠空档</button>
+          <button id="toggleLineageBtn">显示父子连线</button>
+          <button id="playBtn" hidden>播放回放</button>
+          <label class="btn-file">加载本地事件 JSONL<input type="file" id="localLogInput" accept=".jsonl,.json" hidden></label>
+        </div>
+      </div>
+      <div id="laneAnomalies" class="strip warn" hidden></div>
+      <div id="lanechart"></div>
+      <div class="row">
+        <small id="laneLegend"></small>
+        <small id="laneCursor"></small>
+      </div>
+      <input type="range" id="scrubRange" min="0" max="1000" value="1000" style="width:100%;accent-color:#006254" hidden>
+    </article>
+
+    <div class="cols">
+      <article>
+        <h2>分支详情</h2>
+        <div id="branchDetailBox" class="muted">点击上方泳道查看该分支任务、查询、来源层级与停止条件。</div>
+      </article>
+      <article>
+        <h2>上游依据与分支关系</h2>
+        <div id="lineageDetailBox" class="muted">选中分支后显示显式父子连线与追加理由（不从时间推断因果）。</div>
+      </article>
+    </div>
+  </section>
+
+  <!-- TAB 4: PENDING DECISIONS -->
+  <section id="tab-pending" hidden>
+    <div class="cols">
+      <article>
+        <h2>原件重读申请</h2>
+        <div id="rereadList" class="muted">当前无待处理的原件重读申请。</div>
+      </article>
+      <article>
+        <h2>失效结论与可选补充</h2>
+        <h3>已失效 / 过期条目影响</h3>
+        <div id="invalidationList" class="muted">当前无失效记录。</div>
+        <h3>可选补充建议</h3>
+        <div id="requestList" class="muted">当前无可选补充建议。</div>
+      </article>
+    </div>
+  </section>
+
+  <!-- TAB 5: DELIVERABLES -->
+  <section id="tab-deliverables" hidden>
+    <article>
+      <h2>研究交付物</h2>
+      <div id="deliverableLinks" class="row"></div>
+    </article>
+    <article>
+      <h2>优先验证方向与版本溯源</h2>
+      <div id="traceabilityBox" class="muted">尚未生成正式报告。</div>
+    </article>
+  </section>
+
+  <div class="foot">唯一数据源为本地项目文件。页面不接管研究执行，关闭本页不影响宿主中的研究流程。</div>
+</main>
+
+<script>
+const MODE = "@@MODE@@";
+const TOKEN = "@@TOKEN@@";
+const INITIAL_STATE = @@INITIAL_STATE@@;
+const $ = id => document.getElementById(id);
+
+let state = INITIAL_STATE || null;
+let selectedEntryId = null;
+let selectedEntries = new Set();
+let selectedLaneId = null;
+let zoomScale = 1;
+let collapseGaps = true;
+let showLineage = false;
+let replayMode = (MODE === "offline");
+let replayTimer = null;
+let pollTimer = null;
+let customSnapshot = null;
+
+const PALETTE = {coord: "#4b6b68", search: "#006254", follow: "#b4690e", review: "#3b5998", fusion: "#6b4c9a"};
+const KIND_LABEL = {coord: "协调", search: "首轮探索", follow: "定向追查", review: "复核", fusion: "融合"};
+
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function showBanner(msg, kind = "") {
+  const b = $("banner");
+  b.textContent = msg;
+  b.className = "strip" + (kind ? " " + kind : "");
+  b.hidden = !msg;
+}
+
+async function api(path, opts = {}) {
+  if (MODE !== "live") throw new Error("离线只读模式不支持直接写入，请导出草稿 JSON 后在命令行或本地服务导回。");
+  const headers = {"X-MRI-Token": TOKEN, ...(opts.headers || {})};
+  if (opts.body && typeof opts.body === "object") {
+    headers["Content-Type"] = "application/json";
+    opts.body = JSON.stringify(opts.body);
+  }
+  const resp = await fetch(path, {...opts, headers});
+  const data = await resp.json();
+  if (!resp.ok) {
+    const err = new Error(data.error || ("HTTP " + resp.status));
+    err.diff = data.diff;
+    throw err;
+  }
+  return data;
+}
+
+function fmtTime(ms) {
+  if (!ms) return "未知";
+  const d = new Date(ms);
+  return d.toLocaleString("zh-CN", {hour12: false});
+}
+
+function fmtMins(ms) {
+  return (ms / 60000).toFixed(1);
+}
+
+// Tabs
+document.querySelectorAll("#tabs button").forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll("#tabs button").forEach(b => b.classList.remove("on"));
+    btn.classList.add("on");
+    const target = btn.dataset.tab;
+    ["intake", "settings", "progress", "pending", "deliverables"].forEach(t => {
+      $("tab-" + t).hidden = (t !== target);
+    });
+  };
+});
+
+async function loadState() {
+  if (MODE === "live") {
+    try {
+      state = await api("/api/state");
+      renderAll();
+    } catch (e) {
+      showBanner("读取状态失败：" + e.message, "err");
+    }
+  } else {
+    renderAll();
+  }
+}
+
+function renderAll() {
+  $("modeBadge").textContent = MODE === "live" ? "本地服务 · 实时连接" : "离线文件模式 · 只读";
+  if (!state) return;
+  const draft = state.draft;
+  if (draft) {
+    $("projTitle").textContent = draft.goal;
+    const snapTxt = draft.confirmed_snapshot
+      ? `生效快照 v${draft.confirmed_snapshot}` + (draft.confirmed_draft_version === draft.draft_version ? "（最新）" : "（草稿有未确认改动）")
+      : "尚未确认生效版本";
+    $("projMeta").textContent = `草稿 v${draft.draft_version} · ${snapTxt} · ${draft.artifacts.length} 份原件 · ${draft.entries.length} 条记录`;
+  } else {
+    $("projTitle").textContent = "材料逆向研究 · 本地工作台";
+    $("projMeta").textContent = "尚未初始化 V2.3 资料核对草稿";
+  }
+  renderIntake();
+  renderSettings();
+  renderProgress();
+  renderPending();
+  renderDeliverables();
+}
+
+function entryStatusKey(entry, dec) {
+  if (!dec || dec.disposition === "pending") return "pending";
+  if (dec.entry_version !== entry.version) return "stale";
+  return "decided";
+}
+
+function renderIntake() {
+  const draft = state?.draft;
+  if (!draft) {
+    $("entryList").innerHTML = '<p class="muted">暂无草稿，可通过 CLI `intake-init` 或 API 初始化。</p>';
+    return;
+  }
+  // Populate filters
+  const fa = $("filterArtifact"), fs = $("filterSample");
+  const curA = fa.value, curS = fs.value;
+  fa.innerHTML = '<option value="">全部原件</option>' + draft.artifacts.map(a => `<option value="${esc(a.id)}">${esc(a.id)} · ${esc(a.name)} (v${a.version})</option>`).join("");
+  fs.innerHTML = '<option value="">全部样品</option>' + Object.entries(draft.samples).map(([k, v]) => `<option value="${esc(k)}">${esc(k)} · ${esc(v)}</option>`).join("");
+  fa.value = curA; fs.value = curS;
+
+  const fState = $("filterState").value;
+  const filtered = draft.entries.filter(e => {
+    const dec = draft.decisions[e.id];
+    if (curA && e.artifact_id !== curA) return false;
+    if (curS && e.sample !== curS) return false;
+    if (fState && entryStatusKey(e, dec) !== fState) return false;
+    return true;
+  });
+
+  $("entryCounter").textContent = `显示 ${filtered.length} / ${draft.entries.length} 条`;
+  const list = $("entryList");
+  list.innerHTML = "";
+  for (const e of filtered) {
+    const dec = draft.decisions[e.id];
+    const st = entryStatusKey(e, dec);
+    const badge = st === "pending" ? '<span class="tag warn">待核对</span>'
+      : st === "stale" ? '<span class="tag err">已变更</span>'
+      : `<span class="tag">${esc(dec.use)}</span>`;
+    const div = document.createElement("div");
+    div.className = "list-item" + (e.id === selectedEntryId ? " sel" : "");
+    div.innerHTML = `
+      <label style="margin:0;display:flex;align-items:center;gap:8px;flex:1;cursor:pointer">
+        <input type="checkbox" class="bulk-cb" data-id="${esc(e.id)}" ${selectedEntries.has(e.id) ? "checked" : ""}>
+        <div><strong>${esc(e.id)}</strong> · ${esc(e.sample)} · <small>${esc(e.kind)}</small><br>
+        <small>${esc((e.user_revision || e.ai_transcription || e.original_text).slice(0, 64))}</small></div>
+      </label>
+      <div>${badge}</div>`;
+    div.onclick = ev => {
+      if (ev.target.classList.contains("bulk-cb")) {
+        if (ev.target.checked) selectedEntries.add(e.id); else selectedEntries.delete(e.id);
+        return;
+      }
+      selectedEntryId = e.id;
+      renderIntake();
+    };
+    list.appendChild(div);
+  }
+  if (!selectedEntryId && filtered.length) {
+    selectedEntryId = filtered[0].id;
+  }
+  renderEntryEditor();
+}
+
+function renderEntryEditor() {
+  const draft = state?.draft;
+  const entry = draft?.entries.find(e => e.id === selectedEntryId);
+  if (!entry) {
+    $("editorEmpty").hidden = false;
+    $("editorForm").hidden = true;
+    $("artifactViewer").hidden = true;
+    return;
+  }
+  $("editorEmpty").hidden = true;
+  $("editorForm").hidden = false;
+  const dec = draft.decisions[entry.id] || {disposition: "pending", use: "planning", audience: "local_only", public: ""};
+  $("edId").textContent = `${entry.id} · ${entry.sample} · ${entry.kind}`;
+  $("edVersion").textContent = `条目 v${entry.version}` + (dec.entry_version && dec.entry_version !== entry.version ? `（决定基于 v${dec.entry_version}）` : "");
+  $("edLocator").textContent = `来源：${entry.source}` + (entry.locator ? ` · 定位：${entry.locator}` : "");
+  $("edOriginal").value = entry.original_text || "";
+  $("edAi").value = entry.ai_transcription || "";
+  $("edInterp").value = entry.interpretation || "";
+  if (entry.doubts && entry.doubts.length) {
+    $("edDoubts").hidden = false;
+    $("edDoubts").textContent = "疑点：" + entry.doubts.join("；");
+  } else {
+    $("edDoubts").hidden = true;
+  }
+  $("edRev").value = entry.user_revision || "";
+  $("edAttr").value = entry.sample_attribution || "belongs";
+  $("edStatus").value = entry.status || "uncertain";
+  $("edDisp").value = dec.disposition || "pending";
+  $("edUse").value = dec.use || "planning";
+  $("edAudience").value = dec.audience || "local_only";
+  $("edPublic").value = dec.public || "";
+  $("edPublicBox").hidden = !["search", "assist"].includes($("edUse").value);
+
+  // Render linked artifact
+  const art = draft.artifacts.find(a => a.id === entry.artifact_id);
+  if (art) {
+    $("artifactViewer").hidden = false;
+    $("artTitle").textContent = `${art.id} · ${art.name} (v${art.version})`;
+    const artUrl = MODE === "live" ? `/artifact/${encodeURIComponent(art.id)}?token=${encodeURIComponent(TOKEN)}` : "#";
+    $("artOpenLink").href = artUrl;
+    $("artOpenLink").hidden = MODE !== "live";
+    const preview = $("artPreview");
+    if (MODE === "live" && art.media_type === "image") {
+      preview.innerHTML = `<img id="artImg" src="${artUrl}" style="transform:scale(${zoomScale})" alt="${esc(art.name)}">`;
+    } else {
+      preview.innerHTML = `<p class="muted" style="margin:6px">类型：${esc(art.media_type)} · 摘要：${esc(art.summary || "无")} · SHA256：${esc(art.sha256.slice(0, 12))}${art.unreadable_note ? "<br>无法解析说明：" + esc(art.unreadable_note) : ""}</p>`;
+    }
+    $("artRegions").innerHTML = "<small>覆盖清单：</small>" + art.regions.map(r =>
+      `<span class="tag ${r.status === "uncovered" ? "warn" : ""}" style="margin-right:6px">${esc(r.id)} ${esc(r.label)} (${esc(r.status)})</span>`
+    ).join("");
+  } else {
+    $("artifactViewer").hidden = true;
+  }
+}
+
+$("edUse").onchange = () => {
+  const needsPub = ["search", "assist"].includes($("edUse").value);
+  $("edPublicBox").hidden = !needsPub;
+  if (!needsPub) $("edAudience").value = "local_only";
+};
+$("zoomInBtn").onclick = () => { zoomScale = Math.min(4, +(zoomScale + 0.25).toFixed(2)); const img = $("artImg"); if (img) img.style.transform = `scale(${zoomScale})`; };
+$("zoomOutBtn").onclick = () => { zoomScale = Math.max(0.5, +(zoomScale - 0.25).toFixed(2)); const img = $("artImg"); if (img) img.style.transform = `scale(${zoomScale})`; };
+$("zoomResetBtn").onclick = () => { zoomScale = 1; const img = $("artImg"); if (img) img.style.transform = "scale(1)"; };
+$("filterArtifact").onchange = $("filterSample").onchange = $("filterState").onchange = renderIntake;
+
+$("saveEntryBtn").onclick = async () => {
+  if (!state?.draft || !selectedEntryId) return;
+  const entry = state.draft.entries.find(e => e.id === selectedEntryId);
+  try {
+    let ver = state.draft.draft_version;
+    const revChanged = ($("edRev").value || "") !== (entry.user_revision || "")
+      || $("edAttr").value !== entry.sample_attribution
+      || $("edStatus").value !== entry.status;
+    let entryVersion = entry.version;
+    if (revChanged) {
+      const updated = await api("/api/intake/entry", {
+        method: "POST",
+        body: {
+          ...entry,
+          user_revision: $("edRev").value || undefined,
+          sample_attribution: $("edAttr").value,
+          status: $("edStatus").value,
+          expected_version: ver,
+        }
+      });
+      ver = updated.draft_version;
+      entryVersion = updated.entry.version;
+    }
+    await api("/api/intake/decide", {
+      method: "POST",
+      body: {
+        entry_id: entry.id,
+        entry_version: entryVersion,
+        disposition: $("edDisp").value,
+        use: $("edUse").value,
+        audience: $("edAudience").value,
+        public: ["search", "assist"].includes($("edUse").value) ? $("edPublic").value : undefined,
+        expected_version: ver,
+      }
+    });
+    $("edFeedback").textContent = "已保存";
+    showBanner("已保存条目修订与授权决定。", "ok");
+    await loadState();
+  } catch (e) {
+    showBanner("保存失败：" + e.message, "err");
+  }
+};
+
+async function runBulk(disposition, use) {
+  if (!selectedEntries.size) return showBanner("请先勾选要批量处理的条目。", "warn");
+  const draft = state.draft;
+  const items = Array.from(selectedEntries).map(id => {
+    const e = draft.entries.find(x => x.id === id);
+    return {entry_id: id, entry_version: e.version, disposition, use, audience: "local_only"};
+  });
+  try {
+    await api("/api/intake/bulk", {method: "POST", body: {items, expected_version: draft.draft_version}});
+    selectedEntries.clear();
+    showBanner(`已批量更新 ${items.length} 条记录。`, "ok");
+    await loadState();
+  } catch (e) {
+    showBanner("批量操作被拦截：" + e.message, "err");
+  }
+}
+$("bulkUnusedBtn").onclick = () => runBulk("unused", "unused");
+$("bulkLocalBtn").onclick = () => runBulk("confirmed", "screening");
+
+$("confirmBtn").onclick = async () => {
+  if (!state?.draft) return;
+  try {
+    const res = await api("/api/intake/confirm", {
+      method: "POST",
+      body: {expected_draft_version: state.draft.draft_version}
+    });
+    showBanner(`生效快照 v${res.snapshot_version} 已锁定（${res.local_only ? "仅本地整理，无外发检索项" : res.public_count + " 条获准公开检索"}）。`, "ok");
+    await loadState();
+  } catch (e) {
+    showBanner("确认失败：" + e.message, "err");
+  }
+};
+
+async function uploadFiles(fileList) {
+  if (!state?.draft) return showBanner("请先初始化项目草稿。", "err");
+  for (const file of fileList) {
+    const buf = await file.arrayBuffer();
+    const bytes = new Uint8Array(buf);
+    let bin = "";
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    const b64 = btoa(bin);
+    try {
+      await api("/api/intake/import", {
+        method: "POST",
+        body: {name: file.name, content_base64: b64, expected_version: state.draft.draft_version}
+      });
+      await loadState();
+      showBanner(`已导入原件：${file.name}`, "ok");
+    } catch (e) {
+      showBanner(`导入 ${file.name} 失败：${e.message}`, "err");
+    }
+  }
+}
+$("fileInput").onchange = e => uploadFiles(e.target.files);
+const dz = $("dropzone");
+dz.ondragover = e => { e.preventDefault(); dz.classList.add("over"); };
+dz.ondragleave = () => dz.classList.remove("over");
+dz.ondrop = e => { e.preventDefault(); dz.classList.remove("over"); uploadFiles(e.dataTransfer.files); };
+
+// TAB 2: Settings
+function renderSettings() {
+  const draft = state?.draft;
+  if (draft) {
+    $("setGoal").value = draft.goal || "";
+    $("setScope").value = draft.scope || "balanced";
+    $("setVerif").value = draft.verification || "balanced";
+  }
+  const pub = state?.pending?.public_preview || [];
+  $("publicSummaryBox").innerHTML = pub.length
+    ? `<table><thead><tr><th>条目</th><th>用途</th><th>权限</th><th>公开表述</th></tr></thead><tbody>` +
+      pub.map(p => `<tr><td>${esc(p.entry_id)} (v${p.entry_version})</td><td>${esc(p.use)}</td><td>${esc(p.audience)}</td><td>${esc(p.public)}</td></tr>`).join("") +
+      `</tbody></table>`
+    : '<p class="muted">暂无获准公开检索的条目。</p>';
+
+  const prev = state?.preview;
+  if (prev && prev.routes) {
+    $("routePreviewBox").innerHTML = Object.entries(prev.routes).map(([k, r]) => `
+      <div class="item">
+        <strong>${esc(k)} · ${esc(r.focus)}</strong> (${esc(r.mode || "discovery")})<br>
+        <small>主输入：${esc(r.primary.join("、") || "无")} · 辅助：${esc(r.assist.join("、") || "无")} · 保留未发：${esc((r.withheld || []).join("、") || "无")}</small><br>
+        <small>公开正文：${esc(r.input.join(" | "))}</small>
+      </div>`).join("") + (prev.deferred?.length ? `<p class="muted">本轮暂缓问题：${esc(prev.deferred.join("、"))}</p>` : "");
+  } else {
+    $("routePreviewBox").innerHTML = '<p class="muted">尚无可用派发预览（需先确认有效快照并规划问题）。</p>';
+  }
+}
+
+$("saveSettingsBtn").onclick = async () => {
+  if (!state?.draft) return;
+  try {
+    await api("/api/intake/settings", {
+      method: "POST",
+      body: {
+        goal: $("setGoal").value,
+        scope: $("setScope").value,
+        verification: $("setVerif").value,
+        expected_version: state.draft.draft_version,
+      }
+    });
+    showBanner("研究设置已保存。", "ok");
+    await loadState();
+  } catch (e) {
+    showBanner("保存设置失败：" + e.message, "err");
+  }
+};
+
+$("exportDraftBtn").onclick = async () => {
+  try {
+    const payload = MODE === "live" ? await api("/api/intake/export") : {
+      format: "mri-intake-draft-v2.3",
+      exported_at: new Date().toISOString(),
+      draft: state.draft,
+      summary: state.pending,
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], {type: "application/json"});
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "mri-draft-export.json";
+    a.click();
+  } catch (e) {
+    showBanner("导出失败：" + e.message, "err");
+  }
+};
+
+$("importDraftInput").onchange = async e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  try {
+    const exported = JSON.parse(await f.text());
+    await api("/api/intake/import-draft", {
+      method: "POST",
+      body: {exported, expected_version: state?.draft?.draft_version}
+    });
+    showBanner("已导入离线草稿（未自动确认，请核对后点击确认生效版本）。", "ok");
+    await loadState();
+  } catch (err) {
+    showBanner("导入草稿失败：" + err.message, "err");
+  }
+};
+
+// TAB 3: Swimlane Progress
+function buildWindows(lanes, collapse) {
+  const spans = lanes.flatMap(l => l.intervals || []).filter(iv => iv.length === 2).sort((a, b) => a[0] - b[0]);
+  if (!spans.length) return {windows: [], total: 0, collapsedMs: 0};
+  if (!collapse) {
+    const minT = spans[0][0], maxT = Math.max(...spans.map(s => s[1]), minT + 1000);
+    return {windows: [[minT, maxT]], total: maxT - minT, collapsedMs: 0};
+  }
+  const merged = [];
+  for (const [a, b] of spans) {
+    if (!merged.length || a > merged[merged.length - 1][1] + 60000) merged.push([a, b]);
+    else merged[merged.length - 1][1] = Math.max(merged[merged.length - 1][1], b);
+  }
+  let total = 0, collapsedMs = 0;
+  for (let i = 0; i < merged.length; i++) {
+    total += Math.max(merged[i][1] - merged[i][0], 1000);
+    if (i > 0) collapsedMs += Math.max(0, merged[i][0] - merged[i - 1][1]);
+  }
+  return {windows: merged, total: Math.max(total, 1000), collapsedMs};
+}
+
+function posInWindows(t, windows) {
+  let acc = 0;
+  for (const [a, b] of windows) {
+    if (t <= a) return acc;
+    if (t <= b) return acc + (t - a);
+    acc += Math.max(b - a, 1000);
+  }
+  return acc;
+}
+
+function renderProgress() {
+  const rd = state?.run_details;
+  const snap = customSnapshot || rd?.snapshot;
+  const sel = $("runSelector");
+  if (state?.runs?.length > 1) {
+    sel.hidden = false;
+    sel.innerHTML = state.runs.map(r => `<option value="${esc(r)}" ${r === state.active_run ? "selected" : ""}>${esc(r)}</option>`).join("");
+  } else {
+    sel.hidden = true;
+  }
+  $("playBtn").hidden = !replayMode;
+  $("scrubRange").hidden = !replayMode;
+  $("toggleClockBtn").textContent = collapseGaps ? "视图：折叠空档（切实际时钟）" : "视图：实际时钟（切折叠空档）";
+  $("toggleLineageBtn").textContent = showLineage ? "隐藏父子连线" : "显示父子连线";
+  $("laneLegend").innerHTML = Object.entries(PALETTE).map(([k, c]) => `<i class="dot" style="background:${c}"></i>${KIND_LABEL[k]}`).join("　");
+
+  if (!snap || !snap.lanes?.length) {
+    $("laneMeta").textContent = "尚无运行事件记录。";
+    $("lanechart").innerHTML = '<p class="muted">暂无泳道数据。启动研究或加载本地 `events.jsonl` 后显示。</p>';
+    $("laneAnomalies").hidden = true;
+    return;
+  }
+
+  const {windows, total, collapsedMs} = buildWindows(snap.lanes, collapseGaps);
+  const ratio = replayMode ? (+$("scrubRange").value / 1000) : 1;
+  const cursorMs = total * ratio;
+  const modeLabel = replayMode ? "回放模式" : "实时模式（每 3 秒读取快照）";
+  $("laneMeta").textContent = `${modeLabel} · Run ${snap.run_id || "未知"} · 有效事件 ${snap.valid_events} · 最后更新 ${fmtTime(snap.last_occurred_at || snap.last_received_at)}` +
+    (collapseGaps && collapsedMs > 0 ? ` · 已折叠空档 ${fmtMins(collapsedMs)} 分钟` : "");
+
+  if (snap.anomalies?.length) {
+    $("laneAnomalies").hidden = false;
+    $("laneAnomalies").textContent = `日志提示（${snap.anomalies.length}）：` + snap.anomalies.slice(0, 3).map(a => `${a.kind}: ${a.detail}`).join("；");
+  } else {
+    $("laneAnomalies").hidden = true;
+  }
+
+  const chart = $("lanechart");
+  chart.innerHTML = "";
+  const head = document.createElement("div");
+  head.className = "laneRow head";
+  let ticks = "";
+  for (let i = 0; i < 8; i++) ticks += `<em style="left:${i * 12.5}%">${fmtMins(total * i / 8)}′</em>`;
+  head.innerHTML = `<b>分支 / 会话</b><div class="track">${ticks}</div><small>活跃时长</small>`;
+  chart.appendChild(head);
+
+  if (!selectedLaneId || !snap.lanes.some(l => l.id === selectedLaneId)) {
+    selectedLaneId = snap.lanes[0].id;
+  }
+  const relatedSet = new Set();
+  if (showLineage && selectedLaneId) {
+    for (const e of snap.edges || []) {
+      if (e.from === selectedLaneId) relatedSet.add(e.to);
+      if (e.to === selectedLaneId) relatedSet.add(e.from);
+    }
+  }
+
+  for (const lane of snap.lanes) {
+    const row = document.createElement("button");
+    row.className = "laneRow" + (lane.id === selectedLaneId ? " mark" : relatedSet.has(lane.id) ? " rel" : "");
+    let barsHtml = "";
+    let activeMs = 0;
+    for (const [a, b] of lane.intervals || []) {
+      const pa = posInWindows(a, windows);
+      const pb = Math.min(cursorMs, posInWindows(b, windows));
+      if (pa <= pb && total > 0) {
+        activeMs += Math.max(pb - pa, 0);
+        const left = (pa / total) * 100;
+        const width = Math.max(((pb - pa) / total) * 100, 0.5);
+        barsHtml += `<i style="background:${PALETTE[lane.kind] || '#006254'};left:${left}%;width:${width}%" title="${esc(fmtTime(a))} — ${esc(fmtTime(b))}"></i>`;
+      }
+    }
+    for (const [a] of windows.slice(1)) {
+      barsHtml += `<u style="left:${(posInWindows(a, windows) / total) * 100}%"></u>`;
+    }
+    if (replayMode) barsHtml += `<span class="cur" style="left:${ratio * 100}%"></span>`;
+    const flag = lane.needs_review ? " ⚠" : "";
+    const durTxt = lane.intervals?.length ? `${fmtMins(activeMs)} 分` : lane.status;
+    row.innerHTML = `<b>${esc(lane.title || lane.id)}${flag}</b><div class="track">${barsHtml}</div><small>${esc(durTxt)}</small>`;
+    row.onclick = () => { selectedLaneId = lane.id; renderProgress(); };
+    chart.appendChild(row);
+  }
+  $("laneCursor").textContent = replayMode ? `回放至 ${fmtMins(cursorMs)} / ${fmtMins(total)} 分钟` : `截至最后记录`;
+  renderBranchDetails(snap);
+}
+
+function renderBranchDetails(snap) {
+  const lane = snap.lanes.find(l => l.id === selectedLaneId);
+  if (!lane) return;
+  const branch = state?.run_details?.branches?.[lane.id];
+  const metersHtml = Object.values(lane.meters || {}).map(m =>
+    `<li><code>${esc(m.meter)}</code> · 调用 ${m.totals.calls ?? "未知"} · 命中 ${m.totals.search_hits ?? "未知"} · 已读 ${m.totals.read ?? "未知"} · 下载 ${m.totals.downloaded ?? "未知"} · 归档 ${m.totals.archived ?? "未知"}</li>`
+  ).join("") || "<li>暂无计数（未知）</li>";
+
+  let html = `<p><strong>${esc(lane.title || lane.id)}</strong> · 状态 <span class="tag">${esc(lane.status)}</span> · 输入版本 ${esc(lane.input_version ?? "未知")}</p>
+    <p class="muted">${esc(lane.last_detail || "无附加说明")}</p>
+    <h3>计量统计（按来源分别计数）</h3><ul>${metersHtml}</ul>`;
+  if (branch) {
+    html += `<h3>允许输入与任务</h3>
+      <p><small>主输入：${esc(branch.primary.join("、") || "无")} · 辅助：${esc(branch.assist.join("、") || "无")}</small><br>
+      ${esc((branch.allowed_inputs || []).join(" | "))}</p>
+      <p><small>停止理由：${esc(branch.stop_reason || "未结束")} · 缺口：${esc((branch.gaps || []).join("；") || "无")}</small></p>`;
+    if (branch.sources?.length) {
+      html += `<h3>已归档来源（${branch.sources.length}）</h3><ul>` + branch.sources.map(s =>
+        `<li>${esc(s.id)} · ${esc(s.title)} <small>[${esc((s.access_levels || []).join(", ") || "仅题录")}]</small></li>`
+      ).join("") + `</ul>`;
+    }
+    if (branch.candidates?.length) {
+      html += `<h3>原始候选（${branch.candidates.length}）</h3><ul>` + branch.candidates.map(c =>
+        `<li>${esc(c.id)} · ${esc(c.label)} (${esc(c.basis)})</li>`
+      ).join("") + `</ul>`;
+    }
+  }
+  $("branchDetailBox").innerHTML = html;
+
+  const parents = (snap.edges || []).filter(e => e.to === lane.id);
+  const children = (snap.edges || []).filter(e => e.from === lane.id);
+  $("lineageDetailBox").innerHTML = `
+    <h3>上游父分支 / 依据（${parents.length}）</h3>
+    ${parents.length ? "<ul>" + parents.map(e => `<li><strong>${esc(e.from)}</strong> → ${esc(e.to)} · ${esc(e.reason || "显式继承")}</li>`).join("") + "</ul>" : '<p class="muted">无上游依赖（首轮或独立节点）。</p>'}
+    <h3>下游派生分支（${children.length}）</h3>
+    ${children.length ? "<ul>" + children.map(e => `<li>${esc(e.from)} → <strong>${esc(e.to)}</strong> · ${esc(e.reason || "")}</li>`).join("") + "</ul>" : '<p class="muted">暂无下游追查分支。</p>'}
+    <h3>关联依据引用</h3>
+    <p class="muted">${esc((lane.refs || []).join("、") || "无")}</p>`;
+}
+
+$("toggleClockBtn").onclick = () => { collapseGaps = !collapseGaps; renderProgress(); };
+$("toggleLineageBtn").onclick = () => { showLineage = !showLineage; renderProgress(); };
+$("scrubRange").oninput = () => { if (replayTimer) { clearInterval(replayTimer); replayTimer = null; $("playBtn").textContent = "播放回放"; } renderProgress(); };
+$("playBtn").onclick = () => {
+  if (replayTimer) { clearInterval(replayTimer); replayTimer = null; $("playBtn").textContent = "播放回放"; return; }
+  if (+$("scrubRange").value >= 1000) $("scrubRange").value = 0;
+  $("playBtn").textContent = "暂停";
+  replayTimer = setInterval(() => {
+    $("scrubRange").value = Math.min(1000, +$("scrubRange").value + 10);
+    renderProgress();
+    if (+$("scrubRange").value >= 1000) { clearInterval(replayTimer); replayTimer = null; $("playBtn").textContent = "播放回放"; }
+  }, 80);
+};
+$("localLogInput").onchange = async e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  try {
+    const txt = await f.text();
+    if (f.name.endsWith(".json")) {
+      customSnapshot = JSON.parse(txt);
+    } else {
+      // Minimal client-side JSONL replay parser
+      const lanes = new Map(), edges = [];
+      for (const line of txt.split(/\r?\n/)) {
+        if (!line.trim()) continue;
+        const ev = JSON.parse(line);
+        if (!lanes.has(ev.path)) lanes.set(ev.path, {id: ev.path, title: ev.title || ev.path, kind: ev.kind || "search", status: ev.type, intervals: [], parents: [], refs: [], meters: {}, last_detail: ""});
+        const l = lanes.get(ev.path);
+        l.status = ev.type;
+        if (ev.detail) l.last_detail = ev.detail;
+        if (ev.occurred_at) {
+          if (ev.type === "started" || ev.type === "resumed" || !l.intervals.length) l.intervals.push([ev.occurred_at, ev.occurred_at]);
+          else l.intervals[l.intervals.length - 1][1] = Math.max(l.intervals[l.intervals.length - 1][1], ev.occurred_at);
+        }
+        for (const p of ev.parents || []) edges.push({from: p, to: ev.path, reason: ev.detail || ""});
+      }
+      customSnapshot = {run_id: f.name, valid_events: txt.trim().split(/\r?\n/).length, lanes: Array.from(lanes.values()), edges, anomalies: []};
+    }
+    replayMode = true;
+    renderProgress();
+    showBanner(`已加载本地事件文件：${f.name}（回放模式）`, "ok");
+  } catch (err) {
+    showBanner("解析本地事件失败：" + err.message, "err");
+  }
+};
+
+// TAB 4: Pending Decisions
+function renderPending() {
+  const rereads = state?.rereads || [];
+  const invals = state?.run_details?.invalidations || [];
+  const reqs = (state?.draft?.requests || []).filter(r => r.status === "open");
+  const openCount = rereads.filter(r => r.status === "requested").length + invals.length;
+  $("pendingCount").textContent = openCount;
+  $("pendingCount").hidden = openCount === 0;
+
+  $("rereadList").innerHTML = rereads.length ? rereads.map(r => `
+    <div class="item">
+      <div class="row"><strong>${esc(r.id)} · ${esc(r.artifact_id)} · ${esc(r.operation)}</strong><span class="tag ${r.status === "requested" ? "warn" : ""}">${esc(r.status)}</span></div>
+      <p><small>范围：${esc(r.scope)} · 原因：${esc(r.reason)} · 影响：${esc(r.impact)}</small></p>
+      ${r.status === "requested" && MODE === "live" ? `<div class="row">
+        <button class="solid" onclick="decideReread('${esc(r.id)}','approved')">批准本次重读</button>
+        <button onclick="decideReread('${esc(r.id)}','declined')">拒绝（不阻断无关分支）</button>
+      </div>` : ""}
+    </div>`).join("") : '<p class="muted">当前无原件重读申请。</p>';
+
+  $("invalidationList").innerHTML = invals.length ? invals.map(inv => `
+    <div class="item">
+      <strong>${esc(inv.entry_id)}</strong> · ${esc(inv.reason)}<br>
+      <small>受影响分支：${esc((inv.affected_routes || []).join("、") || "无")} · 受影响候选：${esc((inv.affected_candidates || []).join("、") || "无")} · 保留文献：${esc((inv.retained_literature_ids || []).length)} 条</small>
+    </div>`).join("") : '<p class="muted">当前无失效记录。</p>';
+
+  $("requestList").innerHTML = reqs.length ? reqs.map(r => `
+    <div class="item"><strong>${esc(r.id)}</strong> · ${esc(r.request)}<br><small>影响：${esc(r.impact)} · 成本：${esc(r.cost || "未知")}</small></div>
+  `).join("") : '<p class="muted">当前无可选补充建议。</p>';
+}
+
+window.decideReread = async (id, decision) => {
+  try {
+    await api("/api/reread/decide", {method: "POST", body: {id, decision}});
+    showBanner(`重读申请 ${id} 已${decision === "approved" ? "批准" : "拒绝"}。`, "ok");
+    await loadState();
+  } catch (e) {
+    showBanner("操作失败：" + e.message, "err");
+  }
+};
+
+// TAB 5: Deliverables & Traceability
+function renderDeliverables() {
+  const rd = state?.run_details;
+  const rname = state?.active_run;
+  const delivs = rd?.deliverables || [];
+  $("deliverableLinks").innerHTML = delivs.length && MODE === "live"
+    ? delivs.map(f => `<a class="tag" target="_blank" rel="noopener noreferrer" href="/deliverable/${encodeURIComponent(rname)}/${encodeURIComponent(f)}?token=${encodeURIComponent(TOKEN)}">${esc(f)} ↗</a>`).join("")
+    : '<p class="muted">暂无可打开的本地交付文件。</p>';
+
+  const rep = rd?.report_summary;
+  if (!rep) {
+    $("traceabilityBox").innerHTML = '<p class="muted">尚未生成正式报告。</p>';
+    return;
+  }
+  const sn = rep.intake_snapshot;
+  let html = `<p>${esc(rep.summary)}</p>
+    <p class="muted">资料修订 rev ${esc(rep.revision)} · 复核模式 ${esc(rep.review_mode || "未记录")}${sn ? ` · 生效快照 v${esc(sn.snapshot_version)} (${esc(sn.snapshot_sha256.slice(0, 12))})` : ""}</p>`;
+  if (rep.priorities?.length) {
+    html += `<h3>优先验证方向</h3><table><thead><tr><th>候选</th><th>依据与理由</th><th>引用条目</th><th>下一步核对</th></tr></thead><tbody>` +
+      rep.priorities.map(p => `<tr><td>${esc(p.candidate_id)}</td><td>${esc(p.reason)}</td><td>${esc([...p.fact_ids, ...p.observation_ids, ...p.evidence_ids].join("、"))}</td><td>${esc(p.next_check)}</td></tr>`).join("") +
+      `</tbody></table>`;
+  } else {
+    html += `<p class="muted">本轮无优先验证项。</p>`;
+  }
+  if (rep.premise_checks?.length) {
+    html += `<h3>关键前提复核</h3><ul>` + rep.premise_checks.map(p =>
+      `<li>${esc(p.candidate_id)} (${esc(p.tier)}) · 前提 ${esc(p.key_premise_ids.join("、"))} · 撤去后：${esc(p.without_premise_outcome)} · 独立依据：${esc(p.independent_sources.join("、") || "无")}</li>`
+    ).join("") + `</ul>`;
+  }
+  $("traceabilityBox").innerHTML = html;
+}
+
+$("refreshBtn").onclick = loadState;
+$("runSelector").onchange = async () => {
+  if (MODE !== "live") return;
+  const rname = $("runSelector").value;
+  state.active_run = rname;
+  state.run_details = await api("/api/events?run=" + encodeURIComponent(rname));
+  customSnapshot = null;
+  renderProgress();
+  renderPending();
+  renderDeliverables();
+};
+
+// Start 3-second polling in live mode
+loadState();
+if (MODE === "live") {
+  pollTimer = setInterval(async () => {
+    if (replayMode || !state?.active_run) return;
+    try {
+      state.run_details = await api("/api/events?run=" + encodeURIComponent(state.active_run));
+      renderProgress();
+    } catch (_) {}
+  }, 3000);
+}
+</script>
+</body>
+</html>
