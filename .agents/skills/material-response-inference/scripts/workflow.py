@@ -716,12 +716,95 @@ def render(report, info):
     return "\n".join(lines + ["","[完整数据](report.json) · [复核](review.json) · [复核编号对照](audit/review-index.json) · [计划与资料](audit/plan.json)", ""])
 
 
+def render_brief(report, info):
+    def cell(value):
+        return str(value).replace("|", "\\|").replace("\n", " ")
+    records = rd.path_indexes(report)
+    candidates = rd.index(report["fused_candidates"], "候选")
+    data = info["state"]["data"]
+    by_tier = {t: [s for s in report["screening"] if s["tier"] == t]
+               for t in ("priority", "conditional", "insufficient", "excluded")}
+    names = {"not_started": "未执行", "unverified": "已回复，独立性未核实", "independent": "通过复核回执检查"}
+    status = names.get(report.get("review_mode", "not_started"), report.get("review_mode", "未知"))
+    snap_note = ""
+    if report.get("intake_snapshot"):
+        sn = report["intake_snapshot"]
+        snap_note = f" · 生效快照 v{sn['snapshot_version']}（{sn.get('channel', 'cli')}）"
+    lines = [
+        "# 材料逆向研发决策简报",
+        "",
+        report["summary"],
+        "",
+        (f"来源组 {len(report['source_groups'])} · 证据 {len(records['evidence'])} · "
+         f"候选 {len(candidates)}（优先 {len(by_tier['priority'])} / 条件 {len(by_tier['conditional'])} / "
+         f"不足 {len(by_tier['insufficient'])} / 排除 {len(by_tier['excluded'])}）· "
+         f"复核{status} · 隔离 {report['isolation']['mode']}{snap_note}"),
+        "",
+        "## 建议先核对",
+    ]
+    lines.extend([f"- **{s['candidate_id']}** · {candidates[s['candidate_id']]['label']} · {s.get('next_check', '')}"
+                  for s in by_tier["priority"]] or ["- 本轮无优先项，先核查下方条件成立项与缺口。"])
+    lines.extend([
+        "",
+        "## 核心候选与竞争判断",
+        "",
+        "| ID | 分级 | 候选 | 核心判断与竞争对比 | 主要反证与局限 | 下一步 |",
+        "|---|---|---|---|---|---|",
+    ])
+    focused = by_tier["priority"] + by_tier["conditional"]
+    for s in focused:
+        k = s["candidate_id"]
+        reason = " ".join(dict.fromkeys(filter(None, [s["reason"], s.get("comparison")])))
+        lines.append("| " + " | ".join(map(cell, [
+            k, s["tier"], candidates[k]["label"], reason, s["counterargument"], s.get("next_check", "")
+        ])) + " |")
+    if not focused:
+        lines.append("| — | — | 无优先或条件成立候选 | 见完整报告 | — | — |")
+    archived_parts = []
+    if by_tier["insufficient"]:
+        ids = "、".join(s["candidate_id"] for s in by_tier["insufficient"])
+        archived_parts.append(f"依据不足 {len(by_tier['insufficient'])} 项（{ids}）")
+    if by_tier["excluded"]:
+        ids = "、".join(s["candidate_id"] for s in by_tier["excluded"])
+        archived_parts.append(f"已排除 {len(by_tier['excluded'])} 项（{ids}）")
+    if archived_parts:
+        lines.extend(["", f"> 已归档非核心候选：{'；'.join(archived_parts)}，详见 [完整审计报告](report.md)。"])
+    lines.extend(["", "## 区分性预测与验证路线"])
+    for r in report["predictions"]:
+        lines.append(f"- **{r['candidate_id']}** 对比 {', '.join(r['rivals']) or '其他解释'} · {r['observable']} · "
+                     f"预期：{r['expected']} · 替代：{r['alternative']} · 无法区分：{r['inconclusive']}")
+    if report["validation_directions"]:
+        lines.extend(["", "### 优先验证行动"])
+        lines.extend(f"- {s}" for s in report["validation_directions"])
+    open_reqs = [item for item in data["requests"] if item["status"] == "open"]
+    if open_reqs:
+        lines.extend(["", "### 可选低成本补充"])
+        lines.extend(f"- {item['request']} · {item['impact']}（成本：{item.get('cost', '未知')}）" for item in open_reqs)
+    review = report["review"]
+    lines.extend(["", "## 复核要点与关键边界", f"- 复核状态：{review['status']} · {report['isolation']['details']}"])
+    for row in review.get("findings", []):
+        cid = f"{row['candidate_id']} · " if row.get("candidate_id") else ""
+        lines.append(f"- {cid}{row['issue']} → {row['resolution']}")
+    for p in report.get("premise_checks", []):
+        lines.append(f"- 前提复核 {p['candidate_id']}（{p['tier']}）· 前提 {'、'.join(p['key_premise_ids'])} · "
+                     f"撤去后 {p['without_premise_outcome']}")
+    for inv in report.get("invalidated_entries", []):
+        lines.append(f"- 条目失效 {inv['entry_id']} · {inv['reason']}")
+    if report.get("limitations"):
+        lines.extend(["", "### 主要局限"])
+        lines.extend(f"- {s}" for s in report["limitations"])
+    lines.extend(["", "[完整审计报告](report.md) · [完整数据](report.json) · [复核](review.json)", ""])
+    return "\n".join(lines)
+
+
 def publish(run, report, create=False):
     if create:
         require(read_plan(run).get("policy", 1) >= 2, "旧版仅可重验，不能用旧规则签发新报告")
         report.update(rd.derive_union(report))
     warnings = final_checks(run, report)
-    text = render(report, read_plan(run))
+    info = read_plan(run)
+    text = render(report, info)
+    brief_text = render_brief(report, info)
     rd.check_markdown(text, report["screening"])
     blind = prepare(run, load_json(run/"audit/initial.json"))
     mapping = {k:v for k,v in blind.items() if k != "packet"}
@@ -733,9 +816,12 @@ def publish(run, report, create=False):
         once(run/"review.json",report["review"])
         if not (run/"report.md").exists():
             replace_text(run/"report.md",text)
+        if not (run/"brief.md").exists():
+            replace_text(run/"brief.md",brief_text)
         once(run/"audit/final-sha256.json",seal)
     require(load_json(run/"audit/review-index.json")==mapping and load_json(run/"report.json")==report and load_json(run/"review.json")==report["review"] and
-            load_json(run/"audit/final-sha256.json")==seal and (run/"report.md").read_text(encoding="utf-8")==text,
+            load_json(run/"audit/final-sha256.json")==seal and (run/"report.md").read_text(encoding="utf-8")==text and
+            (not (run/"brief.md").exists() or (run/"brief.md").read_text(encoding="utf-8")==brief_text),
             "交付正文、复核或原始文件与校验记录不同")
     return warnings
 
@@ -777,6 +863,7 @@ def main():
         "reviewed": (),
         "finalize": ("input",),
         "validate": (),
+        "brief": (),
         "progress": ("input",),
         "extend": ("input", "destination"),
         "citations": (),
@@ -984,6 +1071,10 @@ def main():
             result = events_mod.append_events(root, payload)
         elif action == "events-rebuild":
             result = events_mod.rebuild_snapshot(root, write=True)
+        elif action == "brief":
+            brief_text = render_brief(load_json(root / "report.json"), read_plan(root))
+            replace_text(root / "brief.md", brief_text)
+            result = {"path": str(root / "brief.md"), "chars": len(brief_text)}
         elif action == "events-snapshot":
             result = events_mod.load_snapshot(root)
         else:

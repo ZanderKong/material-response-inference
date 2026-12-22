@@ -74,13 +74,15 @@ python3 scripts/workflow.py review "$RUN" initial.json > mapping.json
 python3 scripts/workflow.py reviewed "$RUN" > final.json
 python3 scripts/workflow.py finalize "$RUN" final.json
 python3 scripts/workflow.py validate "$RUN"
+# 对任意已冻结的旧轮次按需补生成/刷新精简研发决策简报（不改动已签章的 report.md）
+python3 scripts/workflow.py brief "$RUN"
 ```
 
 逐步执行。第一步冻结初筛与预测，映射仅供协调者使用。只发 audit/review-message.txt 并保存上述 review 回执与回复。回复含 details、逐项 judgments 和字符串数组 issues。未派发时照实提交 receipt-review.json，history=not_started、workspace=unverified、message 为空，notes 写原因。response-review.txt 是状态记录，含非空 details 和空数组 judgments、issues。不能复制初筛补齐复核。已派发但事件无法核实时保留实际原件和限制。review_mode 由回执生成。未派发或独立性未核实时不得新增优先项或硬排除。
 
 第二步恢复原编号，带回留出资料。补全 final.json 的 review.findings 中每项 resolution。相对初筛改判或与复核有分歧时，逐项新增含 id、candidate_id、issue、resolution 的处置。留出结果另填 holdout_results。保留冻结预测，可追加。按 [纠错格式](../assets/review.schema.json) 记录更正。新假设写入 review_hypotheses 并补筛选。不要手改并集。
 
-最后两步自动生成并核验 report.json、report.md、review.json、原始记录和摘要。检查 [交付内容](../assets/report-template.md)。SHA-256 用于检测不一致，不能证明回执真实、文献正确或结论成立。V2.1 已签发的第 3 版轮次保留旧规则只读重验。新建计划采用 policy=2。历史第 2 版目录沿用 `research_data.py validate-delivery`，第 1 版单文件用 `research_data.py validate`。
+最后两步自动生成并核验 `report.json`、完整审计版 `report.md`、精简研发决策简报 `brief.md`、`review.json`、原始记录和摘要。`brief.md` 与 `report.md` 同源生成，聚焦核心结论、`priority` 与 `conditional` 竞争候选、区分性预测、按优先级排序的验证方向与复核要点，并将 `insufficient`/`excluded` 候选压缩为汇总索引指向 `report.md`。检查 [交付内容](../assets/report-template.md)。SHA-256 用于检测不一致，不能证明回执真实、文献正确或结论成立。V2.1 已签发的第 3 版轮次保留旧规则只读重验。新建计划采用 policy=2。历史第 2 版目录沿用 `research_data.py validate-delivery`，第 1 版单文件用 `research_data.py validate`。
 
 ## 研究图册
 
