@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mri-chemkit"
+version = "0.1.0"
+description = "Deterministic chemistry & materials toolkit (CLI + optional MCP) for Material Response Inference."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+keyring = ["keyring>=24.0"]
+pdf = ["pdfplumber>=0.11"]
+mcp = ["mcp>=1.0"]
+all = ["keyring>=24.0", "pdfplumber>=0.11", "mcp>=1.0"]
+
+[project.scripts]
+chemkit = "chemkit.cli:main"
+chemkit-mcp = "chemkit.mcp_server:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

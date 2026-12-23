@@ -33,3 +33,17 @@ python3 scripts/views.py --spec views.json --out research.html
 ## 交付核对
 
 图册从简到详。样品记录与引用可打开核对，检索式、下载、派发和取证顺序统一放在工作报告附录。输出为本地私有文件。校验只能检查结构、出处范围和部分逻辑，不能证明引文支持判断；须逐项检查原文条件、样品归属、访问层级、反证与更正。原文摘记若只支持某一环节，不要延伸为整条路径已成立。
+
+## 期刊简报图录组件（doc_blocks.json）
+
+当需要为 `brief.html` / `brief.pdf` 补充专题定量图表或结构化对照表时，在轮次目录编写 `doc_blocks.json` 并运行 `python3 scripts/workflow.py brief-html "$RUN" --blocks doc_blocks.json`（可选 `--pdf`）。Agent 只需填写结构化 JSON，排版、配色与矢量绘制由 `scripts/doc_render.py` 确定性完成。
+
+顶层结构：`{"title": "可选定制标题", "kicker": "可选眉题", "evidence_note": "可选证据边界说明", "safety_note": "可选实验安全红线", "sections": [...]}`。每个 section 含 `id`、`title`、`intro`（可选）与 `blocks` 数组，支持以下组件类型：
+
+- `layers`：全组分或结构分层列表。`{"type": "layers", "items": [{"index": "01", "title": "...", "body": "..."}]}`。
+- `academic-table`：学术三线表（跨页重复表头，数值右对齐等宽）。`{"type": "academic-table", "title": "表 1 ...", "columns": [{"key": "name", "label": "指标", "numeric": false}], "rows": [{"name": "..."}], "note": "表注"}`。
+- `small-multiples-spectrum`：小倍数棒状谱图对比（带可切换诊断窗口）。`{"type": "small-multiples-spectrum", "title": "图 1 ...", "x_range": [35, 195], "x_ticks": [40, 80, 120, 160], "windows": [{"label": "m/z 108", "start": 104, "end": 112}], "stats": [{"label": "...", "value": "...", "sub": "...", "tone": "blue|red|teal"}], "panels": [{"title": "...", "subtitle": "...", "role": "...", "role_tone": "blue|amber|muted", "summary": "...", "color": "#1d4ed8", "peaks": [{"x": 185, "y": 100, "diagnostic": false, "label": "185"}]}], "caption": "...", "source": "..."}`。
+- `stage-flow`：多阶段响应或工艺流程图（含色斑圆点与实/虚线箭头）。`{"type": "stage-flow", "title": "图 2 ...", "width": 800, "height": 296, "nodes": [{"id": "n0", "x": 72, "y": 166, "r": 32, "title": "...", "sub": "...", "fill": ["#faf8f3", "#ece7dc", "#d8d1c3"], "stroke": "#d8d2c5"}], "edges": [{"from": "n0", "to": "n1", "label": "...", "sub": "...", "style": "solid|dashed", "tone": "accent|muted|amber|blue", "curve": 0}], "caption": "..."}`。
+- `grouped-bar`：分组横向条形图。`{"type": "grouped-bar", "title": "图 3 ...", "unit": "%", "items": [{"label": "...", "value": 85.2, "tone": "accent|blue|amber|red|muted", "note": "..."}], "caption": "..."}`。
+- `evidence-bar`：证据深度构成条。`{"type": "evidence-bar", "title": "...", "items": [{"label": "full_text", "count": 12, "tone": "accent"}], "caption": "..."}`。
+- `callout`：低饱和柔和底色重点提示块。`{"type": "callout", "tone": "info|safety", "title": "...", "body": "..."}`。

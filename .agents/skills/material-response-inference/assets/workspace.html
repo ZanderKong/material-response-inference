@@ -5,1051 +5,806 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Material Response Inference · 本地研究工作台</title>
 <style>
-*{box-sizing:border-box}
-body{font:15px/1.62 -apple-system,BlinkMacSystemFont,"PingFang SC","Segoe UI",sans-serif;color:#192e31;background:#f6f7f5;margin:0}
-main{max-width:1180px;margin:auto;padding:22px}
-header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-small,.muted{font-size:13px;color:#54696b}
-h1{font-size:23px;margin:0}
-h2{font-size:17px;margin:0 0 10px}
-h3{font-size:15px;margin:12px 0 6px}
-nav{justify-content:flex-start;margin:16px 0;border-bottom:1px solid #cbd6d1;gap:22px}
-button,select,input[type=text],textarea,.btn-file{font:inherit;color:inherit;border:1px solid #cbd6d1;background:#fff;border-radius:6px;padding:6px 12px}
-button,select,.btn-file,summary{cursor:pointer}
-button:hover,.btn-file:hover{background:#edf5f2}
-nav button{background:none;border:none;padding:8px 0;border-radius:0;color:#617072;border-bottom:3px solid transparent}
-nav button.on{color:#006254;border-color:#006254;font-weight:600}
-.solid{background:#006254;color:#fff;border-color:#006254}
-.solid:hover{background:#004f44}
-.warn-btn{background:#9a3412;color:#fff;border-color:#9a3412}
-.warn-btn:hover{background:#7c2d12}
-.cols{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);align-items:start;gap:18px}
-article,.card{background:#fff;border:1px solid #d8e1de;padding:16px;border-radius:10px;min-width:0;margin-bottom:14px}
-.strip{color:#804306;background:#fff4dc;padding:10px 14px;border-radius:6px;margin:12px 0;font-size:14px}
-.strip.ok{color:#0f5132;background:#e6f4ea}
-.strip.err{color:#842029;background:#f8d7da}
-label{display:block;margin-bottom:8px;font-size:14px}
-textarea,input[type=text]{width:100%;margin-top:4px}
-textarea{resize:vertical;min-height:66px}
-select{max-width:100%;font-size:14px}
-.tag{font-size:12px;background:#e9f3f0;color:#126354;padding:2px 8px;border-radius:4px;display:inline-block}
-.tag.warn{background:#fff4dc;color:#804306}
-.tag.err{background:#f8d7da;color:#842029}
-.list{display:grid;gap:7px}
-.list-item{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;border:1px solid #dce4e1;border-left:4px solid #dce4e1;padding:9px 11px;border-radius:6px;background:#fff;cursor:pointer}
-.list-item.sel{background:#eaf5f1;border-left-color:#006254}
-.item{border-top:1px solid #dfe6e4;padding:12px 0}
-.item:first-of-type{border-top:0}
-table{width:100%;border-collapse:collapse;font-size:14px}
-th,td{border-bottom:1px solid #e4eae7;padding:8px 6px;text-align:left;vertical-align:top}
-th{color:#496163;font-weight:600;background:#fafbf9}
-.scroll{overflow-x:auto}
-.dropzone{border:2px dashed #b9ccc5;border-radius:8px;padding:14px;text-align:center;color:#4a6365;margin-bottom:12px}
-.dropzone.over{background:#e9f3f0;border-color:#006254}
-.zoom-box{overflow:auto;max-height:420px;border:1px solid #e2e8e6;border-radius:6px;background:#fafbf9;padding:6px}
-.zoom-box img{display:block;transform-origin:top left;max-width:100%}
-#lanechart{overflow-x:auto;margin:12px 0;position:relative}
-.laneRow{display:grid;width:100%;grid-template-columns:168px 1fr 90px;align-items:center;min-width:660px;text-align:left;border:0;border-top:1px solid #e7ebe8;padding:0;border-radius:0;line-height:1.3;height:44px;font-size:14px;background:transparent}
-.laneRow>b{padding-left:6px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.laneRow>small{text-align:right;padding-right:6px;font-variant-numeric:tabular-nums}
-.laneRow.mark{background:#eff6f4}
-.laneRow.rel{background:#fff8e6}
-.laneRow.head{color:#687b78;font-size:12px;border:0;height:28px}
-.track{position:relative;height:100%;background:repeating-linear-gradient(90deg,#e6eeeb 0 1px,transparent 1px 12.5%)}
-.track i{position:absolute;top:28%;height:44%;border-radius:3px;min-width:3px}
-.track em{position:absolute;top:5px;font-style:normal}
-.track u{position:absolute;top:0;height:100%;border-left:1px dashed #ab8d58}
-.track span.cur{position:absolute;top:0;height:100%;border-left:1px solid #152b2a}
-.dot{display:inline-block;width:11px;height:9px;margin-right:4px;border-radius:2px}
-.foot{margin:18px 0;font-size:13px;color:#5a6b6c}
-[hidden]{display:none!important}
-@media(max-width:780px){
-  .cols{grid-template-columns:1fr}
-  main{padding:14px}
-  article,.card{padding:12px}
-  nav{gap:14px}
-  .laneRow>b{position:sticky;left:0;background:#fafbf9;z-index:2;height:100%;display:flex;align-items:center}
+:root {
+  --bg: #ffffff;
+  --surface: #f8f9f7;
+  --tint: rgba(30, 77, 69, 0.045);
+  --tint-warn: rgba(180, 83, 9, 0.06);
+  --tint-err: rgba(180, 35, 24, 0.055);
+  --ink: #161b19;
+  --ink-2: #3d4643;
+  --muted: #6e7773;
+  --accent: #1e4d45;
+  --amber: #9a550d;
+  --red: #b42318;
+  --rule: #e6e5df;
+  --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 14.5px/1.68 var(--sans); -webkit-font-smoothing: antialiased; }
+.topbar { position: sticky; top: 0; z-index: 20; background: rgba(255,255,255,0.95); backdrop-filter: blur(6px); border-bottom: 1px solid var(--rule); }
+.topbar-in { max-width: 1200px; margin: 0 auto; padding: 12px 24px 0; }
+.head-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.head-row h1 { font-size: 18px; margin: 0; font-weight: 700; letter-spacing: -0.01em; }
+.head-meta { font-size: 12.5px; color: var(--muted); }
+nav.tabs { display: flex; gap: 26px; margin-top: 10px; overflow-x: auto; }
+nav.tabs button { appearance: none; background: none; border: none; border-bottom: 2px solid transparent; padding: 9px 2px; font: 14px var(--sans); color: var(--muted); cursor: pointer; white-space: nowrap; }
+nav.tabs button:hover { color: var(--ink); }
+nav.tabs button.on { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
+
+main { max-width: 1200px; margin: 0 auto; padding: 24px 24px 64px; }
+section.pane { display: none; }
+section.pane.on { display: block; }
+
+.row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.gap { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; align-items: start; }
+.grid-3 { display: grid; grid-template-columns: 260px minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+.panel { background: var(--surface); border-radius: 8px; padding: 18px 20px; margin-bottom: 18px; }
+.panel.soft { background: var(--tint); }
+.panel.warn { background: var(--tint-warn); }
+.panel.err { background: var(--tint-err); }
+.panel h2 { font-size: 15.5px; margin: 0 0 10px; font-weight: 700; }
+.panel h3 { font-size: 13.5px; margin: 14px 0 6px; font-weight: 600; color: var(--ink-2); }
+
+button.btn, select, input[type=text], input[type=password], textarea {
+  font: 13.5px var(--sans); color: var(--ink); background: #fff;
+  border: 1px solid #d5d9d6; border-radius: 6px; padding: 6px 11px;
+}
+button.btn { cursor: pointer; }
+button.btn:hover { background: #f2f6f4; }
+button.btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+button.btn.primary:hover { background: #163b35; }
+button.btn.danger { color: var(--red); border-color: #e6c2be; }
+button.btn.danger:hover { background: var(--tint-err); }
+input[type=text], input[type=password], textarea, select { width: 100%; }
+textarea { min-height: 70px; resize: vertical; }
+label.fld { display: block; font-size: 12.5px; color: var(--muted); margin-bottom: 10px; }
+label.fld > span { display: block; margin-bottom: 4px; color: var(--ink-2); font-weight: 500; }
+
+.badge { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; padding: 2px 8px; border-radius: 99px; background: var(--tint); color: var(--accent); font-weight: 500; }
+.badge.warn { background: var(--tint-warn); color: var(--amber); }
+.badge.err { background: var(--tint-err); color: var(--red); }
+.badge.muted { background: #eef0ee; color: var(--muted); }
+.dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; background: var(--accent); }
+.dot.warn { background: var(--amber); }
+.dot.off { background: #a8b0ac; }
+
+.banner { padding: 10px 14px; border-radius: 6px; margin-bottom: 16px; font-size: 13.5px; background: var(--tint); color: var(--accent); }
+.banner.err { background: var(--tint-err); color: var(--red); }
+.banner.warn { background: var(--tint-warn); color: var(--amber); }
+
+table.tbl { width: 100%; border-collapse: collapse; font-size: 13.2px; border-top: 1.5px solid var(--ink); border-bottom: 1.5px solid var(--ink); }
+table.tbl th { text-align: left; font-weight: 600; padding: 8px 8px; border-bottom: 1px solid var(--ink); color: var(--ink); white-space: nowrap; }
+table.tbl td { padding: 8px 8px; border-bottom: 1px solid #ecebe5; vertical-align: top; color: var(--ink-2); }
+table.tbl tbody tr:last-child td { border-bottom: none; }
+.mono { font-family: var(--mono); font-size: 12px; }
+.num { text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.dropzone { border: 1.5px dashed #b9c7c2; border-radius: 8px; padding: 16px; text-align: center; color: var(--muted); cursor: pointer; margin-bottom: 12px; background: #fff; }
+.dropzone.over { background: var(--tint); border-color: var(--accent); color: var(--accent); }
+.list-col { display: flex; flex-direction: column; gap: 6px; max-height: 440px; overflow-y: auto; }
+.list-btn { text-align: left; background: #fff; border: 1px solid transparent; border-radius: 6px; padding: 8px 10px; cursor: pointer; font: 13px var(--sans); }
+.list-btn:hover { background: #f2f5f3; }
+.list-btn.sel { background: var(--tint); border-color: rgba(30,77,69,0.22); }
+
+/* 6-stage stepper */
+.stepper { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-bottom: 18px; }
+.step-item { padding: 10px 12px; border-radius: 6px; background: var(--surface); font-size: 12.5px; color: var(--muted); }
+.step-item strong { display: block; font-size: 13px; color: var(--ink); margin-top: 2px; }
+.step-item.done { background: var(--tint); color: var(--accent); }
+.step-item.done strong { color: var(--accent); }
+.step-item.active { background: var(--tint-warn); color: var(--amber); }
+
+/* Results iframe */
+.brief-frame { width: 100%; height: 78vh; border: 1px solid var(--rule); border-radius: 8px; background: #fff; }
+
+/* Metrics bars */
+.bar-track { height: 10px; background: #e9ece9; border-radius: 99px; overflow: hidden; display: flex; margin: 8px 0; }
+.bar-seg { height: 100%; }
+.stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; margin-bottom: 18px; }
+.stat-box { background: var(--surface); border-radius: 8px; padding: 12px 14px; }
+.stat-box small { color: var(--muted); font-size: 12px; display: block; }
+.stat-box b { font-size: 20px; font-family: var(--mono); color: var(--ink); }
+
+[hidden] { display: none !important; }
+@media (max-width: 900px) {
+  .grid-2, .grid-3, .stepper { grid-template-columns: 1fr; }
 }
 </style>
 </head>
 <body>
+<div class="topbar">
+  <div class="topbar-in">
+    <div class="head-row">
+      <div>
+        <h1 id="projTitle">Material Response Inference · 本地工作台</h1>
+        <div class="head-meta" id="projMeta">加载中…</div>
+      </div>
+      <div class="gap">
+        <span class="badge" id="modeBadge">检测中</span>
+        <select id="runSelect" style="width:auto;min-width:150px" title="切换研究轮次"></select>
+        <button class="btn" id="refreshBtn">刷新</button>
+      </div>
+    </div>
+    <nav class="tabs" id="navTabs">
+      <button data-tab="tools">1. 工具配置</button>
+      <button class="on" data-tab="intake">2. 资料与核对</button>
+      <button data-tab="tracking">3. 调研追踪</button>
+      <button data-tab="results">4. 结果看板</button>
+      <button data-tab="metrics">5. 监控汇总</button>
+    </nav>
+  </div>
+</div>
+
 <main>
-  <header>
-    <div>
-      <h1 id="projTitle">材料逆向研究 · 本地工作台</h1>
-      <small id="projMeta">加载中…</small>
-    </div>
-    <div class="row">
-      <span class="tag" id="modeBadge">模式检测中</span>
-      <button id="refreshBtn">刷新</button>
-    </div>
-  </header>
+  <div id="banner" class="banner" hidden></div>
 
-  <nav id="tabs">
-    <button class="on" data-tab="intake">资料核对</button>
-    <button data-tab="settings">研究设置与派发</button>
-    <button data-tab="progress">调研进度</button>
-    <button data-tab="pending">待处理 <span id="pendingCount" class="tag warn" hidden>0</span></button>
-    <button data-tab="deliverables">成果与溯源</button>
-  </nav>
-
-  <div id="banner" class="strip" hidden role="status"></div>
-
-  <!-- TAB 1: INTAKE -->
-  <section id="tab-intake">
-    <div class="row" style="margin-bottom:10px">
-      <div class="row">
-        <select id="filterArtifact"><option value="">全部原件</option></select>
-        <select id="filterSample"><option value="">全部样品</option></select>
-        <select id="filterState">
-          <option value="">全部状态</option>
-          <option value="pending">待核对</option>
-          <option value="stale">已变更待重核</option>
-          <option value="decided">已处置</option>
-        </select>
+  <!-- TAB 1: TOOLS -->
+  <section class="pane" id="pane-tools">
+    <div class="grid-2">
+      <div class="panel">
+        <h2>已注册工具与就绪状态</h2>
+        <table class="tbl">
+          <thead><tr><th>工具</th><th>类型</th><th>状态</th><th>密钥</th><th>操作</th></tr></thead>
+          <tbody id="toolsBody"><tr><td colspan="5">加载中…</td></tr></tbody>
+        </table>
       </div>
-      <div class="row">
-        <button id="bulkUnusedBtn">批量暂不使用</button>
-        <button id="bulkLocalBtn">批量仅本地筛选</button>
-        <button id="confirmBtn" class="solid">确认生效版本</button>
-      </div>
-    </div>
-
-    <div class="cols">
       <div>
-        <article>
-          <div class="row">
-            <h2>原件与条目列表</h2>
-            <label class="btn-file">导入原件<input type="file" id="fileInput" hidden multiple></label>
+        <div class="panel">
+          <h2>添加自定义工具</h2>
+          <label class="fld"><span>工具 ID（小写字母/数字/连字符）</span><input type="text" id="tId" placeholder="例如 local-xrd-tool"></label>
+          <label class="fld"><span>名称</span><input type="text" id="tName" placeholder="例如 本地 XRD 物相检索"></label>
+          <label class="fld"><span>简述（写入第一级极简索引）</span><input type="text" id="tSummary" placeholder="输入 2θ 峰表匹配标准卡片"></label>
+          <div class="grid-2" style="gap:10px">
+            <label class="fld"><span>调用类型</span>
+              <select id="tKind"><option value="cli">cli</option><option value="mcp">mcp</option><option value="http">http</option><option value="script">script</option></select>
+            </label>
+            <label class="fld"><span>需要 API Key</span>
+              <select id="tReqKey"><option value="false">否</option><option value="true">是（存入系统凭证库）</option></select>
+            </label>
           </div>
-          <div id="dropzone" class="dropzone">拖放图片、PDF、表格或文本到此导入（仅本地保存，不自动上传外网）</div>
-          <div id="artifactViewer" class="item" hidden>
-            <div class="row">
-              <strong id="artTitle"></strong>
-              <div class="row">
-                <button id="zoomOutBtn">-</button>
-                <button id="zoomResetBtn">100%</button>
-                <button id="zoomInBtn">+</button>
-                <a id="artOpenLink" target="_blank" rel="noopener noreferrer" class="tag">打开原件</a>
-              </div>
-            </div>
-            <div id="artPreview" class="zoom-box" style="margin-top:8px"></div>
-            <div id="artRegions" style="margin-top:8px"></div>
+          <label class="fld"><span>调用命令 / 入口</span><input type="text" id="tCmd" placeholder="例如 python3 ~/tools/xrd_match.py"></label>
+          <button class="btn primary" id="addToolBtn">保存工具</button>
+        </div>
+
+        <div class="panel soft">
+          <h2>API Key 安全配置（系统凭证库）</h2>
+          <p class="head-meta" style="margin:0 0 10px">密钥直接写入系统凭证库（Keychain / Credential Manager），界面仅显示配置状态，不落盘、不回显。</p>
+          <label class="fld"><span>目标工具</span><select id="keyToolSel"></select></label>
+          <label class="fld"><span>API Key</span><input type="password" id="keySecretInput" placeholder="输入密钥后立即加密存入系统凭证库"></label>
+          <div class="gap">
+            <button class="btn primary" id="saveKeyBtn">写入凭证库</button>
+            <button class="btn danger" id="delKeyBtn">清除密钥</button>
           </div>
-          <div class="item">
-            <div class="row"><strong>条目清单</strong><small id="entryCounter"></small></div>
-            <div id="entryList" class="list" style="margin-top:8px"></div>
-          </div>
-        </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: INTAKE -->
+  <section class="pane on" id="pane-intake">
+    <div class="panel soft row">
+      <div>
+        <strong id="intakeStatusTitle">资料核对状态</strong>
+        <div class="head-meta" id="intakeStatusSub">正在读取草稿与生效快照…</div>
+      </div>
+      <div class="gap">
+        <button class="btn" id="initDraftBtn" hidden>初始化 V2.3 核对草稿</button>
+        <button class="btn primary" id="confirmSnapBtn">锁定生效快照</button>
+      </div>
+    </div>
+
+    <div class="grid-3">
+      <div class="panel">
+        <h2>原始资料与文本导入</h2>
+        <div class="dropzone" id="dropzone">拖拽文件至此，或点击选择原件</div>
+        <input type="file" id="fileInput" hidden multiple>
+        <label class="fld"><span>口述 / 补充文本描述</span><textarea id="descText" placeholder="输入样品表征、工况或现象描述…"></textarea></label>
+        <div class="gap" style="margin-bottom:12px">
+          <input type="text" id="descSample" placeholder="样品号（如 S1）" style="width:110px">
+          <button class="btn" id="addDescBtn">导入文本</button>
+        </div>
+        <h3>资料条目</h3>
+        <div class="list-col" id="entryList"></div>
+      </div>
+
+      <div class="panel">
+        <h2>原文 / AI 转写与解析</h2>
+        <div id="entryDetail" class="head-meta">点击左侧条目查看详情并核对。</div>
+      </div>
+
+      <div class="panel">
+        <h2>审核决定与外发授权</h2>
+        <div id="entryActions" class="head-meta">选择一条待核对记录后在此确认或修订。</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: TRACKING -->
+  <section class="pane" id="pane-tracking">
+    <div class="stepper" id="stageStepper">
+      <div class="step-item" data-stage="1">Stage 1<strong>资料锁定</strong></div>
+      <div class="step-item" data-stage="2">Stage 2<strong>路径规划</strong></div>
+      <div class="step-item" data-stage="3">Stage 3<strong>独立取证</strong></div>
+      <div class="step-item" data-stage="4">Stage 4<strong>归档冻结</strong></div>
+      <div class="step-item" data-stage="5">Stage 5<strong>融合盲审</strong></div>
+      <div class="step-item" data-stage="6">Stage 6<strong>终稿交付</strong></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="panel">
+        <h2>各研究路径状态</h2>
+        <table class="tbl">
+          <thead><tr><th>路径</th><th>方向</th><th>状态</th><th class="num">检索</th><th class="num">来源</th><th class="num">候选</th></tr></thead>
+          <tbody id="branchBody"><tr><td colspan="6">暂无研究轮次</td></tr></tbody>
+        </table>
       </div>
 
       <div>
-        <article id="entryEditor">
-          <h2>条目核对与授权</h2>
-          <p class="muted" id="editorEmpty">请选择左侧条目进行核对。</p>
-          <div id="editorForm" hidden>
-            <div class="row">
-              <strong id="edId"></strong>
-              <span class="tag" id="edVersion"></span>
-            </div>
-            <small id="edLocator" class="muted"></small>
-            <div class="item">
-              <label>原件原文 / 口述原话<textarea id="edOriginal" readonly></textarea></label>
-              <label>AI 转写（供核对）<textarea id="edAi" readonly></textarea></label>
-              <label>进一步解析（归属 / 计算，独立于转写）<textarea id="edInterp" readonly></textarea></label>
-              <div id="edDoubts" class="strip" hidden></div>
-              <label>用户修订表述<textarea id="edRev"></textarea></label>
-            </div>
-            <div class="item">
-              <div class="row">
-                <label style="flex:1">样品归属
-                  <select id="edAttr">
-                    <option value="belongs">属于目标样品</option>
-                    <option value="not_belongs">不属于目标样品</option>
-                    <option value="unknown">归属未知</option>
-                    <option value="cross_sample_conflict">跨样品冲突</option>
-                  </select>
-                </label>
-                <label style="flex:1">证据强度（不随确认自动升级）
-                  <select id="edStatus">
-                    <option value="confirmed">confirmed · 实测确认</option>
-                    <option value="user_hypothesis">user_hypothesis · 用户假设</option>
-                    <option value="uncertain">uncertain · 存疑</option>
-                    <option value="unknown">unknown · 未知</option>
-                    <option value="not_detected">not_detected · 未检出</option>
-                    <option value="not_reported">not_reported · 未报告</option>
-                    <option value="partial_report">partial_report · 部分报告</option>
-                    <option value="conflicting">conflicting · 存在冲突</option>
-                    <option value="inference">inference · 推断</option>
-                    <option value="failed">failed · 测试失败</option>
-                    <option value="target">target · 目标性能</option>
-                  </select>
-                </label>
-              </div>
-              <div class="row">
-                <label style="flex:1">核对处置
-                  <select id="edDisp">
-                    <option value="pending">pending · 待核对</option>
-                    <option value="confirmed">confirmed · 已核对</option>
-                    <option value="keep_unknown">keep_unknown · 保留未知</option>
-                    <option value="unused">unused · 暂不使用</option>
-                  </select>
-                </label>
-                <label style="flex:1">信息用途（六类 + 暂不使用）
-                  <select id="edUse">
-                    <option value="planning">planning · 仅规划</option>
-                    <option value="search">search · 主检索</option>
-                    <option value="assist">assist · 辅助条件</option>
-                    <option value="fusion">fusion · 仅融合</option>
-                    <option value="screening">screening · 仅筛选</option>
-                    <option value="holdout">holdout · 留出验证</option>
-                    <option value="unused">unused · 暂不使用</option>
-                  </select>
-                </label>
-              </div>
-              <label>外发权限（默认关闭）
-                <select id="edAudience">
-                  <option value="local_only">local_only · 仅本地使用</option>
-                  <option value="public_search">public_search · 允许公开检索</option>
-                  <option value="external_review">external_review · 允许公开检索及外部复核</option>
-                </select>
-              </label>
-              <div id="edPublicBox" hidden>
-                <label>允许公开检索的表述<textarea id="edPublic" placeholder="只写获准公开的等义表述，不得擅自推出新样品属性"></textarea></label>
-              </div>
-              <div class="row" style="margin-top:10px">
-                <button id="saveEntryBtn" class="solid">保存本条修订与决定</button>
-                <span id="edFeedback" class="muted"></span>
-              </div>
-            </div>
+        <div class="panel soft">
+          <h2>原件重读与需求对齐确认</h2>
+          <div id="rereadBox" class="head-meta" style="margin-bottom:12px">暂无待审批的原件重读请求。</div>
+          <h3>提交需求对齐 / 追查确认</h3>
+          <label class="fld"><span>议题</span><input type="text" id="alignTopic" placeholder="例如：是否追查某竞争机理或暂停低价值路径"></label>
+          <div class="grid-2" style="gap:10px">
+            <label class="fld"><span>决定</span>
+              <select id="alignDecision"><option value="approve">批准继续</option><option value="adjust">按备注调整</option><option value="pause">暂缓 / 跳过</option></select>
+            </label>
+            <label class="fld"><span>备注</span><input type="text" id="alignNote" placeholder="可选补充说明"></label>
           </div>
-        </article>
+          <button class="btn primary" id="submitAlignBtn">落盘确认</button>
+        </div>
+
+        <div class="panel">
+          <h2>最近事件流</h2>
+          <div id="eventFeed" class="list-col" style="max-height:260px"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: RESULTS -->
+  <section class="pane" id="pane-results">
+    <div class="panel row">
+      <div>
+        <strong>科研决策简报（与独立交付 100% 同源）</strong>
+        <div class="head-meta" id="resultMeta">选择含 report.json 的轮次查看。</div>
+      </div>
+      <div class="gap">
+        <button class="btn primary" id="exportHtmlBtn">刷新 brief.html</button>
+        <button class="btn" id="exportPdfBtn">导出 brief.pdf</button>
+        <span id="deliverableLinks" class="gap"></span>
+      </div>
+    </div>
+    <iframe id="briefFrame" class="brief-frame" title="科研决策简报"></iframe>
+  </section>
+
+  <!-- TAB 5: METRICS -->
+  <section class="pane" id="pane-metrics">
+    <div id="metricsWarn" class="panel warn" hidden></div>
+    <div class="stat-grid" id="metricCards"></div>
+    <div class="grid-2">
+      <div class="panel">
+        <h2>证据深度构成</h2>
+        <div id="evDepthBar"></div>
+        <h3>工具与事件分布</h3>
+        <table class="tbl">
+          <thead><tr><th>工具 / 事件</th><th class="num">次数</th></tr></thead>
+          <tbody id="toolDistBody"></tbody>
+        </table>
+      </div>
+      <div class="panel">
+        <h2>模型层级占比与耗时</h2>
+        <table class="tbl" style="margin-bottom:16px">
+          <thead><tr><th>模型记录</th><th class="num">回执数</th><th class="num">占比</th></tr></thead>
+          <tbody id="modelDistBody"></tbody>
+        </table>
+        <h3>历史轮次对比</h3>
+        <table class="tbl">
+          <thead><tr><th>轮次</th><th class="num">检索</th><th class="num">证据</th><th class="num">片段比</th><th class="num">盲审分歧</th><th class="num">耗时(s)</th></tr></thead>
+          <tbody id="runCompareBody"></tbody>
+        </table>
       </div>
     </div>
   </section>
-
-  <!-- TAB 2: SETTINGS & PREVIEW -->
-  <section id="tab-settings" hidden>
-    <div class="cols">
-      <article>
-        <h2>研究设置</h2>
-        <label>研究目标<textarea id="setGoal"></textarea></label>
-        <div class="row">
-          <label style="flex:1">搜索范围
-            <select id="setScope">
-              <option value="quick">快速</option>
-              <option value="balanced">均衡（默认）</option>
-              <option value="deep">深度</option>
-            </select>
-          </label>
-          <label style="flex:1">查证深度
-            <select id="setVerif">
-              <option value="quick">快速</option>
-              <option value="balanced">均衡（默认）</option>
-              <option value="deep">深度</option>
-            </select>
-          </label>
-        </div>
-        <p class="muted">不默认限制预算、路径或轮次；仅展示实际可见用量，未知费用不估填。</p>
-        <div class="row">
-          <button id="saveSettingsBtn" class="solid">保存设置</button>
-          <button id="exportDraftBtn">导出核对草稿 JSON</button>
-          <label class="btn-file">导入草稿 JSON<input type="file" id="importDraftInput" accept=".json" hidden></label>
-        </div>
-      </article>
-      <article>
-        <h2>本轮公开表述与派发预览</h2>
-        <div id="publicSummaryBox" class="muted">暂无获准公开检索的条目。</div>
-        <div class="item">
-          <h3>计划路径预览</h3>
-          <div id="routePreviewBox" class="muted">确认生效快照后显示实际派发预览。</div>
-        </div>
-      </article>
-    </div>
-  </section>
-
-  <!-- TAB 3: PROGRESS SWIMLANES -->
-  <section id="tab-progress" hidden>
-    <article>
-      <div class="row">
-        <div>
-          <h2 id="laneTitle">调研进度 · 泳道时间图</h2>
-          <small id="laneMeta">等待事件日志…</small>
-        </div>
-        <div class="row">
-          <select id="runSelector" hidden></select>
-          <button id="toggleClockBtn">切换：折叠空档</button>
-          <button id="toggleLineageBtn">显示父子连线</button>
-          <button id="playBtn" hidden>播放回放</button>
-          <label class="btn-file">加载本地事件 JSONL<input type="file" id="localLogInput" accept=".jsonl,.json" hidden></label>
-        </div>
-      </div>
-      <div id="laneAnomalies" class="strip warn" hidden></div>
-      <div id="lanechart"></div>
-      <div class="row">
-        <small id="laneLegend"></small>
-        <small id="laneCursor"></small>
-      </div>
-      <input type="range" id="scrubRange" min="0" max="1000" value="1000" style="width:100%;accent-color:#006254" hidden>
-    </article>
-
-    <div class="cols">
-      <article>
-        <h2>分支详情</h2>
-        <div id="branchDetailBox" class="muted">点击上方泳道查看该分支任务、查询、来源层级与停止条件。</div>
-      </article>
-      <article>
-        <h2>上游依据与分支关系</h2>
-        <div id="lineageDetailBox" class="muted">选中分支后显示显式父子连线与追加理由（不从时间推断因果）。</div>
-      </article>
-    </div>
-  </section>
-
-  <!-- TAB 4: PENDING DECISIONS -->
-  <section id="tab-pending" hidden>
-    <div class="cols">
-      <article>
-        <h2>原件重读申请</h2>
-        <div id="rereadList" class="muted">当前无待处理的原件重读申请。</div>
-      </article>
-      <article>
-        <h2>失效结论与可选补充</h2>
-        <h3>已失效 / 过期条目影响</h3>
-        <div id="invalidationList" class="muted">当前无失效记录。</div>
-        <h3>可选补充建议</h3>
-        <div id="requestList" class="muted">当前无可选补充建议。</div>
-      </article>
-    </div>
-  </section>
-
-  <!-- TAB 5: DELIVERABLES -->
-  <section id="tab-deliverables" hidden>
-    <article>
-      <h2>研究交付物</h2>
-      <div id="deliverableLinks" class="row"></div>
-    </article>
-    <article>
-      <h2>优先验证方向与版本溯源</h2>
-      <div id="traceabilityBox" class="muted">尚未生成正式报告。</div>
-    </article>
-  </section>
-
-  <div class="foot">唯一数据源为本地项目文件。页面不接管研究执行，关闭本页不影响宿主中的研究流程。</div>
 </main>
 
 <script>
 const MODE = "@@MODE@@";
 const TOKEN = "@@TOKEN@@";
 const INITIAL_STATE = @@INITIAL_STATE@@;
-const $ = id => document.getElementById(id);
 
-let state = INITIAL_STATE || null;
-let selectedEntryId = null;
-let selectedEntries = new Set();
-let selectedLaneId = null;
-let zoomScale = 1;
-let collapseGaps = true;
-let showLineage = false;
-let replayMode = (MODE === "offline");
-let replayTimer = null;
-let pollTimer = null;
-let customSnapshot = null;
-
-const PALETTE = {coord: "#4b6b68", search: "#006254", follow: "#b4690e", review: "#3b5998", fusion: "#6b4c9a"};
-const KIND_LABEL = {coord: "协调", search: "首轮探索", follow: "定向追查", review: "复核", fusion: "融合"};
+let STATE = null;
+let TOOLS = [];
+let METRICS = null;
+let CURRENT_RUN = null;
+let SELECTED_ENTRY_ID = null;
 
 function esc(s) {
-  return String(s ?? "").replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
 }
 
-function showBanner(msg, kind = "") {
-  const b = $("banner");
-  b.textContent = msg;
-  b.className = "strip" + (kind ? " " + kind : "");
-  b.hidden = !msg;
+function showBanner(msg, tone) {
+  const el = document.getElementById("banner");
+  if (!msg) { el.hidden = true; return; }
+  el.textContent = msg;
+  el.className = "banner" + (tone ? " " + tone : "");
+  el.hidden = false;
 }
 
-async function api(path, opts = {}) {
-  if (MODE !== "live") throw new Error("离线只读模式不支持直接写入，请导出草稿 JSON 后在命令行或本地服务导回。");
-  const headers = {"X-MRI-Token": TOKEN, ...(opts.headers || {})};
-  if (opts.body && typeof opts.body === "object") {
-    headers["Content-Type"] = "application/json";
-    opts.body = JSON.stringify(opts.body);
+async function api(method, path, body) {
+  if (MODE === "offline") throw new Error("离线只读模式不支持写入操作");
+  const opts = { method, headers: { "X-MRI-Token": TOKEN } };
+  if (body !== undefined) {
+    opts.headers["Content-Type"] = "application/json";
+    opts.body = JSON.stringify(body);
   }
-  const resp = await fetch(path, {...opts, headers});
-  const data = await resp.json();
-  if (!resp.ok) {
-    const err = new Error(data.error || ("HTTP " + resp.status));
-    err.diff = data.diff;
-    throw err;
-  }
+  const resp = await fetch(path, opts);
+  const data = await resp.json().catch(() => ({}));
+  if (!resp.ok) throw new Error(data.error || ("请求失败 " + resp.status));
   return data;
 }
 
-function fmtTime(ms) {
-  if (!ms) return "未知";
-  const d = new Date(ms);
-  return d.toLocaleString("zh-CN", {hour12: false});
-}
-
-function fmtMins(ms) {
-  return (ms / 60000).toFixed(1);
-}
-
-// Tabs
-document.querySelectorAll("#tabs button").forEach(btn => {
-  btn.onclick = () => {
-    document.querySelectorAll("#tabs button").forEach(b => b.classList.remove("on"));
+// Navigation
+document.querySelectorAll("#navTabs button").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#navTabs button").forEach(b => b.classList.remove("on"));
+    document.querySelectorAll("section.pane").forEach(p => p.classList.remove("on"));
     btn.classList.add("on");
-    const target = btn.dataset.tab;
-    ["intake", "settings", "progress", "pending", "deliverables"].forEach(t => {
-      $("tab-" + t).hidden = (t !== target);
-    });
-  };
+    const pane = document.getElementById("pane-" + btn.dataset.tab);
+    if (pane) pane.classList.add("on");
+    if (btn.dataset.tab === "results") renderResults();
+    if (btn.dataset.tab === "metrics") renderMetrics();
+  });
 });
 
-async function loadState() {
-  if (MODE === "live") {
-    try {
-      state = await api("/api/state");
-      renderAll();
-    } catch (e) {
-      showBanner("读取状态失败：" + e.message, "err");
-    }
-  } else {
-    renderAll();
-  }
-}
-
-function renderAll() {
-  $("modeBadge").textContent = MODE === "live" ? "本地服务 · 实时连接" : "离线文件模式 · 只读";
-  if (!state) return;
-  const draft = state.draft;
-  if (draft) {
-    $("projTitle").textContent = draft.goal;
-    const snapTxt = draft.confirmed_snapshot
-      ? `生效快照 v${draft.confirmed_snapshot}` + (draft.confirmed_draft_version === draft.draft_version ? "（最新）" : "（草稿有未确认改动）")
-      : "尚未确认生效版本";
-    $("projMeta").textContent = `草稿 v${draft.draft_version} · ${snapTxt} · ${draft.artifacts.length} 份原件 · ${draft.entries.length} 条记录`;
-  } else {
-    $("projTitle").textContent = "材料逆向研究 · 本地工作台";
-    $("projMeta").textContent = "尚未初始化 V2.3 资料核对草稿";
-  }
-  renderIntake();
-  renderSettings();
-  renderProgress();
-  renderPending();
-  renderDeliverables();
-}
-
-function entryStatusKey(entry, dec) {
-  if (!dec || dec.disposition === "pending") return "pending";
-  if (dec.entry_version !== entry.version) return "stale";
-  return "decided";
-}
-
-function renderIntake() {
-  const draft = state?.draft;
-  if (!draft) {
-    $("entryList").innerHTML = '<p class="muted">暂无草稿，可通过 CLI `intake-init` 或 API 初始化。</p>';
-    return;
-  }
-  // Populate filters
-  const fa = $("filterArtifact"), fs = $("filterSample");
-  const curA = fa.value, curS = fs.value;
-  fa.innerHTML = '<option value="">全部原件</option>' + draft.artifacts.map(a => `<option value="${esc(a.id)}">${esc(a.id)} · ${esc(a.name)} (v${a.version})</option>`).join("");
-  fs.innerHTML = '<option value="">全部样品</option>' + Object.entries(draft.samples).map(([k, v]) => `<option value="${esc(k)}">${esc(k)} · ${esc(v)}</option>`).join("");
-  fa.value = curA; fs.value = curS;
-
-  const fState = $("filterState").value;
-  const filtered = draft.entries.filter(e => {
-    const dec = draft.decisions[e.id];
-    if (curA && e.artifact_id !== curA) return false;
-    if (curS && e.sample !== curS) return false;
-    if (fState && entryStatusKey(e, dec) !== fState) return false;
-    return true;
-  });
-
-  $("entryCounter").textContent = `显示 ${filtered.length} / ${draft.entries.length} 条`;
-  const list = $("entryList");
-  list.innerHTML = "";
-  for (const e of filtered) {
-    const dec = draft.decisions[e.id];
-    const st = entryStatusKey(e, dec);
-    const badge = st === "pending" ? '<span class="tag warn">待核对</span>'
-      : st === "stale" ? '<span class="tag err">已变更</span>'
-      : `<span class="tag">${esc(dec.use)}</span>`;
-    const div = document.createElement("div");
-    div.className = "list-item" + (e.id === selectedEntryId ? " sel" : "");
-    div.innerHTML = `
-      <label style="margin:0;display:flex;align-items:center;gap:8px;flex:1;cursor:pointer">
-        <input type="checkbox" class="bulk-cb" data-id="${esc(e.id)}" ${selectedEntries.has(e.id) ? "checked" : ""}>
-        <div><strong>${esc(e.id)}</strong> · ${esc(e.sample)} · <small>${esc(e.kind)}</small><br>
-        <small>${esc((e.user_revision || e.ai_transcription || e.original_text).slice(0, 64))}</small></div>
-      </label>
-      <div>${badge}</div>`;
-    div.onclick = ev => {
-      if (ev.target.classList.contains("bulk-cb")) {
-        if (ev.target.checked) selectedEntries.add(e.id); else selectedEntries.delete(e.id);
-        return;
-      }
-      selectedEntryId = e.id;
-      renderIntake();
-    };
-    list.appendChild(div);
-  }
-  if (!selectedEntryId && filtered.length) {
-    selectedEntryId = filtered[0].id;
-  }
-  renderEntryEditor();
-}
-
-function renderEntryEditor() {
-  const draft = state?.draft;
-  const entry = draft?.entries.find(e => e.id === selectedEntryId);
-  if (!entry) {
-    $("editorEmpty").hidden = false;
-    $("editorForm").hidden = true;
-    $("artifactViewer").hidden = true;
-    return;
-  }
-  $("editorEmpty").hidden = true;
-  $("editorForm").hidden = false;
-  const dec = draft.decisions[entry.id] || {disposition: "pending", use: "planning", audience: "local_only", public: ""};
-  $("edId").textContent = `${entry.id} · ${entry.sample} · ${entry.kind}`;
-  $("edVersion").textContent = `条目 v${entry.version}` + (dec.entry_version && dec.entry_version !== entry.version ? `（决定基于 v${dec.entry_version}）` : "");
-  $("edLocator").textContent = `来源：${entry.source}` + (entry.locator ? ` · 定位：${entry.locator}` : "");
-  $("edOriginal").value = entry.original_text || "";
-  $("edAi").value = entry.ai_transcription || "";
-  $("edInterp").value = entry.interpretation || "";
-  if (entry.doubts && entry.doubts.length) {
-    $("edDoubts").hidden = false;
-    $("edDoubts").textContent = "疑点：" + entry.doubts.join("；");
-  } else {
-    $("edDoubts").hidden = true;
-  }
-  $("edRev").value = entry.user_revision || "";
-  $("edAttr").value = entry.sample_attribution || "belongs";
-  $("edStatus").value = entry.status || "uncertain";
-  $("edDisp").value = dec.disposition || "pending";
-  $("edUse").value = dec.use || "planning";
-  $("edAudience").value = dec.audience || "local_only";
-  $("edPublic").value = dec.public || "";
-  $("edPublicBox").hidden = !["search", "assist"].includes($("edUse").value);
-
-  // Render linked artifact
-  const art = draft.artifacts.find(a => a.id === entry.artifact_id);
-  if (art) {
-    $("artifactViewer").hidden = false;
-    $("artTitle").textContent = `${art.id} · ${art.name} (v${art.version})`;
-    const artUrl = MODE === "live" ? `/artifact/${encodeURIComponent(art.id)}?token=${encodeURIComponent(TOKEN)}` : "#";
-    $("artOpenLink").href = artUrl;
-    $("artOpenLink").hidden = MODE !== "live";
-    const preview = $("artPreview");
-    if (MODE === "live" && art.media_type === "image") {
-      preview.innerHTML = `<img id="artImg" src="${artUrl}" style="transform:scale(${zoomScale})" alt="${esc(art.name)}">`;
+async function refreshAll() {
+  showBanner("");
+  try {
+    if (MODE === "offline") {
+      STATE = INITIAL_STATE;
+      TOOLS = [];
+      METRICS = { runs: [] };
     } else {
-      preview.innerHTML = `<p class="muted" style="margin:6px">类型：${esc(art.media_type)} · 摘要：${esc(art.summary || "无")} · SHA256：${esc(art.sha256.slice(0, 12))}${art.unreadable_note ? "<br>无法解析说明：" + esc(art.unreadable_note) : ""}</p>`;
+      const [st, tl, mt] = await Promise.all([
+        api("GET", "/api/state"),
+        api("GET", "/api/tools").catch(() => ({ tools: [] })),
+        api("GET", "/api/metrics").catch(() => ({ runs: [] })),
+      ]);
+      STATE = st;
+      TOOLS = tl.tools || [];
+      METRICS = mt;
     }
-    $("artRegions").innerHTML = "<small>覆盖清单：</small>" + art.regions.map(r =>
-      `<span class="tag ${r.status === "uncovered" ? "warn" : ""}" style="margin-right:6px">${esc(r.id)} ${esc(r.label)} (${esc(r.status)})</span>`
-    ).join("");
+    const runs = (STATE && STATE.runs) || [];
+    if (!CURRENT_RUN || !runs.includes(CURRENT_RUN)) {
+      CURRENT_RUN = (STATE && STATE.active_run) || runs[0] || null;
+    }
+    renderHeader();
+    renderTools();
+    renderIntake();
+    renderTracking();
+    renderResults();
+    renderMetrics();
+  } catch (err) {
+    showBanner(err.message, "err");
+  }
+}
+
+function renderHeader() {
+  document.getElementById("modeBadge").textContent = MODE === "live" ? "本地实时连接" : "离线只读快照";
+  const draft = STATE && STATE.draft;
+  const title = (draft && draft.project_name) || "Material Response Inference · 本地工作台";
+  document.getElementById("projTitle").textContent = title;
+  const runCount = (STATE && STATE.runs || []).length;
+  document.getElementById("projMeta").textContent = `研究轮次 ${runCount} · 磁盘状态机直连`;
+  const sel = document.getElementById("runSelect");
+  sel.innerHTML = "";
+  const runs = (STATE && STATE.runs) || [];
+  if (!runs.length) {
+    sel.innerHTML = '<option value="">无研究轮次</option>';
   } else {
-    $("artifactViewer").hidden = true;
+    runs.forEach(r => {
+      const opt = document.createElement("option");
+      opt.value = r;
+      opt.textContent = r;
+      if (r === CURRENT_RUN) opt.selected = true;
+      sel.appendChild(opt);
+    });
   }
 }
 
-$("edUse").onchange = () => {
-  const needsPub = ["search", "assist"].includes($("edUse").value);
-  $("edPublicBox").hidden = !needsPub;
-  if (!needsPub) $("edAudience").value = "local_only";
-};
-$("zoomInBtn").onclick = () => { zoomScale = Math.min(4, +(zoomScale + 0.25).toFixed(2)); const img = $("artImg"); if (img) img.style.transform = `scale(${zoomScale})`; };
-$("zoomOutBtn").onclick = () => { zoomScale = Math.max(0.5, +(zoomScale - 0.25).toFixed(2)); const img = $("artImg"); if (img) img.style.transform = `scale(${zoomScale})`; };
-$("zoomResetBtn").onclick = () => { zoomScale = 1; const img = $("artImg"); if (img) img.style.transform = "scale(1)"; };
-$("filterArtifact").onchange = $("filterSample").onchange = $("filterState").onchange = renderIntake;
-
-$("saveEntryBtn").onclick = async () => {
-  if (!state?.draft || !selectedEntryId) return;
-  const entry = state.draft.entries.find(e => e.id === selectedEntryId);
-  try {
-    let ver = state.draft.draft_version;
-    const revChanged = ($("edRev").value || "") !== (entry.user_revision || "")
-      || $("edAttr").value !== entry.sample_attribution
-      || $("edStatus").value !== entry.status;
-    let entryVersion = entry.version;
-    if (revChanged) {
-      const updated = await api("/api/intake/entry", {
-        method: "POST",
-        body: {
-          ...entry,
-          user_revision: $("edRev").value || undefined,
-          sample_attribution: $("edAttr").value,
-          status: $("edStatus").value,
-          expected_version: ver,
-        }
-      });
-      ver = updated.draft_version;
-      entryVersion = updated.entry.version;
-    }
-    await api("/api/intake/decide", {
-      method: "POST",
-      body: {
-        entry_id: entry.id,
-        entry_version: entryVersion,
-        disposition: $("edDisp").value,
-        use: $("edUse").value,
-        audience: $("edAudience").value,
-        public: ["search", "assist"].includes($("edUse").value) ? $("edPublic").value : undefined,
-        expected_version: ver,
-      }
-    });
-    $("edFeedback").textContent = "已保存";
-    showBanner("已保存条目修订与授权决定。", "ok");
-    await loadState();
-  } catch (e) {
-    showBanner("保存失败：" + e.message, "err");
+document.getElementById("runSelect").addEventListener("change", async (e) => {
+  CURRENT_RUN = e.target.value || null;
+  if (MODE === "live" && CURRENT_RUN) {
+    try {
+      STATE.run_details = await api("GET", "/api/events?run=" + encodeURIComponent(CURRENT_RUN));
+    } catch (_) {}
   }
-};
+  renderTracking();
+  renderResults();
+  renderMetrics();
+});
 
-async function runBulk(disposition, use) {
-  if (!selectedEntries.size) return showBanner("请先勾选要批量处理的条目。", "warn");
-  const draft = state.draft;
-  const items = Array.from(selectedEntries).map(id => {
-    const e = draft.entries.find(x => x.id === id);
-    return {entry_id: id, entry_version: e.version, disposition, use, audience: "local_only"};
-  });
-  try {
-    await api("/api/intake/bulk", {method: "POST", body: {items, expected_version: draft.draft_version}});
-    selectedEntries.clear();
-    showBanner(`已批量更新 ${items.length} 条记录。`, "ok");
-    await loadState();
-  } catch (e) {
-    showBanner("批量操作被拦截：" + e.message, "err");
+// TAB 1: TOOLS
+function renderTools() {
+  const tbody = document.getElementById("toolsBody");
+  const keySel = document.getElementById("keyToolSel");
+  if (!TOOLS.length) {
+    tbody.innerHTML = '<tr><td colspan="5">暂无工具记录</td></tr>';
+    return;
   }
+  tbody.innerHTML = TOOLS.map(t => {
+    const dot = t.ready ? '<span class="dot"></span> 就绪' : '<span class="dot off"></span> 未安装';
+    const ktxt = !t.requires_key ? '<span class="badge muted">免密钥</span>'
+      : (t.key_configured ? '<span class="badge">已配置</span>' : '<span class="badge warn">未配置</span>');
+    const ops = t.builtin ? '<span class="head-meta">内置</span>'
+      : `<button class="btn danger" onclick="deleteTool('${esc(t.id)}')">删除</button>`;
+    return `<tr>
+      <td><strong>${esc(t.name)}</strong><div class="head-meta mono">${esc(t.id)} · ${esc(t.summary)}</div></td>
+      <td class="mono">${esc(t.kind)}</td>
+      <td>${dot}</td>
+      <td>${ktxt}</td>
+      <td>${ops}</td>
+    </tr>`;
+  }).join("");
+
+  const keyTools = TOOLS.filter(t => t.requires_key);
+  keySel.innerHTML = keyTools.length
+    ? keyTools.map(t => `<option value="${esc(t.id)}">${esc(t.name)} (${t.key_configured ? "已配置" : "未配置"})</option>`).join("")
+    : '<option value="">当前无需要密钥的工具</option>';
 }
-$("bulkUnusedBtn").onclick = () => runBulk("unused", "unused");
-$("bulkLocalBtn").onclick = () => runBulk("confirmed", "screening");
 
-$("confirmBtn").onclick = async () => {
-  if (!state?.draft) return;
+window.deleteTool = async function(id) {
   try {
-    const res = await api("/api/intake/confirm", {
-      method: "POST",
-      body: {expected_draft_version: state.draft.draft_version}
-    });
-    showBanner(`生效快照 v${res.snapshot_version} 已锁定（${res.local_only ? "仅本地整理，无外发检索项" : res.public_count + " 条获准公开检索"}）。`, "ok");
-    await loadState();
-  } catch (e) {
-    showBanner("确认失败：" + e.message, "err");
-  }
+    await api("DELETE", "/api/tools?id=" + encodeURIComponent(id));
+    showBanner("已移除自定义工具 " + id);
+    await refreshAll();
+  } catch (err) { showBanner(err.message, "err"); }
 };
 
-async function uploadFiles(fileList) {
-  if (!state?.draft) return showBanner("请先初始化项目草稿。", "err");
-  for (const file of fileList) {
-    const buf = await file.arrayBuffer();
+document.getElementById("addToolBtn").addEventListener("click", async () => {
+  try {
+    await api("POST", "/api/tools", {
+      id: document.getElementById("tId").value.trim(),
+      name: document.getElementById("tName").value.trim(),
+      summary: document.getElementById("tSummary").value.trim(),
+      kind: document.getElementById("tKind").value,
+      requires_key: document.getElementById("tReqKey").value === "true",
+      command: document.getElementById("tCmd").value.trim(),
+    });
+    document.getElementById("tId").value = "";
+    document.getElementById("tName").value = "";
+    document.getElementById("tSummary").value = "";
+    document.getElementById("tCmd").value = "";
+    showBanner("已保存自定义工具到 ~/.mri/tools-registry.json");
+    await refreshAll();
+  } catch (err) { showBanner(err.message, "err"); }
+});
+
+document.getElementById("saveKeyBtn").addEventListener("click", async () => {
+  const tid = document.getElementById("keyToolSel").value;
+  const sec = document.getElementById("keySecretInput").value;
+  try {
+    await api("POST", "/api/tools/key", { tool_id: tid, secret: sec });
+    document.getElementById("keySecretInput").value = "";
+    showBanner(`已将 ${tid} 的密钥安全写入系统凭证库`);
+    await refreshAll();
+  } catch (err) { showBanner(err.message, "err"); }
+});
+
+document.getElementById("delKeyBtn").addEventListener("click", async () => {
+  const tid = document.getElementById("keyToolSel").value;
+  try {
+    await api("DELETE", "/api/tools/key?tool_id=" + encodeURIComponent(tid));
+    showBanner(`已从系统凭证库移除 ${tid} 的密钥`);
+    await refreshAll();
+  } catch (err) { showBanner(err.message, "err"); }
+});
+
+// TAB 2: INTAKE
+function renderIntake() {
+  const hasDraft = STATE && STATE.has_draft;
+  const draft = STATE && STATE.draft;
+  const pending = STATE && STATE.pending;
+  document.getElementById("initDraftBtn").hidden = !!hasDraft;
+  document.getElementById("confirmSnapBtn").hidden = !hasDraft;
+
+  if (!hasDraft || !draft) {
+    document.getElementById("intakeStatusTitle").textContent = "尚未初始化 V2.3 资料核对草稿";
+    document.getElementById("intakeStatusSub").textContent = "点击右侧按钮初始化草稿，或直接查看已有研究轮次。";
+    document.getElementById("entryList").innerHTML = '<div class="head-meta">暂无条目</div>';
+    return;
+  }
+  const pcount = (pending && pending.pending_count) || 0;
+  document.getElementById("intakeStatusTitle").textContent = `草稿版本 v${draft.version || 1} · 条目 ${(draft.entries || []).length} 条`;
+  document.getElementById("intakeStatusSub").textContent = pcount ? `尚有 ${pcount} 项待核对` : "全部条目已核对，可锁定生效快照";
+
+  const entries = draft.entries || [];
+  if (!SELECTED_ENTRY_ID && entries.length) SELECTED_ENTRY_ID = entries[0].id;
+  const listEl = document.getElementById("entryList");
+  listEl.innerHTML = entries.map(e => {
+    const sel = e.id === SELECTED_ENTRY_ID ? " sel" : "";
+    const status = e.status || "pending";
+    return `<button class="list-btn${sel}" onclick="selectEntry('${esc(e.id)}')">
+      <div class="row"><strong class="mono">${esc(e.id)}</strong><span class="badge ${status === 'confirmed' ? '' : 'warn'}">${esc(status)}</span></div>
+      <div class="head-meta">${esc((e.text || e.raw_text || "").slice(0, 64))}</div>
+    </button>`;
+  }).join("") || '<div class="head-meta">暂无资料条目</div>';
+
+  const cur = entries.find(e => e.id === SELECTED_ENTRY_ID);
+  if (!cur) {
+    document.getElementById("entryDetail").innerHTML = "选择左侧条目查看详情。";
+    document.getElementById("entryActions").innerHTML = "";
+    return;
+  }
+  document.getElementById("entryDetail").innerHTML = `
+    <div class="mono" style="margin-bottom:8px">${esc(cur.id)} · 样品 ${esc(cur.sample || "未指派")} · ${esc(cur.kind || "observation")}</div>
+    <h3>原文 / 转写</h3><p>${esc(cur.text || cur.raw_text || "—")}</p>
+    <h3>公开脱敏表达</h3><p>${esc(cur.public || "未填写")}</p>
+    <h3>疑点与备注</h3><p>${esc(cur.doubt || cur.note || "无")}</p>
+  `;
+  document.getElementById("entryActions").innerHTML = `
+    <label class="fld"><span>修订文本</span><textarea id="editEntryText">${esc(cur.text || "")}</textarea></label>
+    <div class="gap">
+      <button class="btn primary" onclick="decideEntry('${esc(cur.id)}', 'confirmed')">确认条目</button>
+      <button class="btn danger" onclick="decideEntry('${esc(cur.id)}', 'rejected')">排除条目</button>
+    </div>
+  `;
+}
+
+window.selectEntry = function(id) { SELECTED_ENTRY_ID = id; renderIntake(); };
+window.decideEntry = async function(id, decision) {
+  try {
+    const text = document.getElementById("editEntryText").value;
+    await api("POST", "/api/intake/decide", {
+      entry_id: id, decision, text,
+      expected_version: STATE.draft && STATE.draft.version,
+    });
+    showBanner(`条目 ${id} 已更新为 ${decision}`);
+    await refreshAll();
+  } catch (err) { showBanner(err.message, "err"); }
+};
+
+document.getElementById("initDraftBtn").addEventListener("click", async () => {
+  try {
+    await api("POST", "/api/intake/init", { goal: "材料响应逆向推断" });
+    showBanner("已初始化 V2.3 资料核对草稿");
+    await refreshAll();
+  } catch (err) { showBanner(err.message, "err"); }
+});
+
+document.getElementById("confirmSnapBtn").addEventListener("click", async () => {
+  try {
+    await api("POST", "/api/intake/confirm", { expected_draft_version: STATE.draft && STATE.draft.version });
+    showBanner("生效快照已锁定");
+    await refreshAll();
+  } catch (err) { showBanner(err.message, "err"); }
+});
+
+document.getElementById("addDescBtn").addEventListener("click", async () => {
+  const txt = document.getElementById("descText").value.trim();
+  if (!txt) return;
+  try {
+    await api("POST", "/api/intake/import", {
+      name: "口述补充.txt",
+      content_text: txt,
+      sample: document.getElementById("descSample").value.trim() || undefined,
+      expected_version: STATE.draft && STATE.draft.version,
+    });
+    document.getElementById("descText").value = "";
+    showBanner("已导入文本描述");
+    await refreshAll();
+  } catch (err) { showBanner(err.message, "err"); }
+});
+
+const dz = document.getElementById("dropzone");
+const fi = document.getElementById("fileInput");
+dz.addEventListener("click", () => fi.click());
+dz.addEventListener("dragover", e => { e.preventDefault(); dz.classList.add("over"); });
+dz.addEventListener("dragleave", () => dz.classList.remove("over"));
+dz.addEventListener("drop", e => { e.preventDefault(); dz.classList.remove("over"); uploadFiles(e.dataTransfer.files); });
+fi.addEventListener("change", e => uploadFiles(e.target.files));
+
+async function uploadFiles(files) {
+  for (const f of files) {
+    const buf = await f.arrayBuffer();
     const bytes = new Uint8Array(buf);
     let bin = "";
     for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
-    const b64 = btoa(bin);
     try {
-      await api("/api/intake/import", {
-        method: "POST",
-        body: {name: file.name, content_base64: b64, expected_version: state.draft.draft_version}
+      await api("POST", "/api/intake/import", {
+        name: f.name,
+        media_type: f.type || "application/octet-stream",
+        content_base64: btoa(bin),
+        expected_version: STATE.draft && STATE.draft.version,
       });
-      await loadState();
-      showBanner(`已导入原件：${file.name}`, "ok");
-    } catch (e) {
-      showBanner(`导入 ${file.name} 失败：${e.message}`, "err");
-    }
-  }
-}
-$("fileInput").onchange = e => uploadFiles(e.target.files);
-const dz = $("dropzone");
-dz.ondragover = e => { e.preventDefault(); dz.classList.add("over"); };
-dz.ondragleave = () => dz.classList.remove("over");
-dz.ondrop = e => { e.preventDefault(); dz.classList.remove("over"); uploadFiles(e.dataTransfer.files); };
-
-// TAB 2: Settings
-function renderSettings() {
-  const draft = state?.draft;
-  if (draft) {
-    $("setGoal").value = draft.goal || "";
-    $("setScope").value = draft.scope || "balanced";
-    $("setVerif").value = draft.verification || "balanced";
-  }
-  const pub = state?.pending?.public_preview || [];
-  $("publicSummaryBox").innerHTML = pub.length
-    ? `<table><thead><tr><th>条目</th><th>用途</th><th>权限</th><th>公开表述</th></tr></thead><tbody>` +
-      pub.map(p => `<tr><td>${esc(p.entry_id)} (v${p.entry_version})</td><td>${esc(p.use)}</td><td>${esc(p.audience)}</td><td>${esc(p.public)}</td></tr>`).join("") +
-      `</tbody></table>`
-    : '<p class="muted">暂无获准公开检索的条目。</p>';
-
-  const prev = state?.preview;
-  if (prev && prev.routes) {
-    $("routePreviewBox").innerHTML = Object.entries(prev.routes).map(([k, r]) => `
-      <div class="item">
-        <strong>${esc(k)} · ${esc(r.focus)}</strong> (${esc(r.mode || "discovery")})<br>
-        <small>主输入：${esc(r.primary.join("、") || "无")} · 辅助：${esc(r.assist.join("、") || "无")} · 保留未发：${esc((r.withheld || []).join("、") || "无")}</small><br>
-        <small>公开正文：${esc(r.input.join(" | "))}</small>
-      </div>`).join("") + (prev.deferred?.length ? `<p class="muted">本轮暂缓问题：${esc(prev.deferred.join("、"))}</p>` : "");
-  } else {
-    $("routePreviewBox").innerHTML = '<p class="muted">尚无可用派发预览（需先确认有效快照并规划问题）。</p>';
+      showBanner("已导入原件：" + f.name);
+      await refreshAll();
+    } catch (err) { showBanner(err.message, "err"); }
   }
 }
 
-$("saveSettingsBtn").onclick = async () => {
-  if (!state?.draft) return;
+// TAB 3: TRACKING
+function renderTracking() {
+  const rd = STATE && STATE.run_details;
+  const branches = (rd && rd.branches) || {};
+  const bkeys = Object.keys(branches);
+  const hasSnap = !!(STATE && STATE.draft);
+  const hasPlan = bkeys.length > 0;
+  const allArchived = hasPlan && bkeys.every(k => branches[k].archived);
+  const hasReport = !!(rd && rd.report_summary);
+  const stage = hasReport ? 6 : allArchived ? 4 : hasPlan ? 3 : hasSnap ? 1 : 0;
+
+  document.querySelectorAll("#stageStepper .step-item").forEach(el => {
+    const n = Number(el.dataset.stage);
+    el.className = "step-item" + (n <= stage ? " done" : (n === stage + 1 ? " active" : ""));
+  });
+
+  const tbody = document.getElementById("branchBody");
+  tbody.innerHTML = bkeys.length ? bkeys.map(k => {
+    const b = branches[k];
+    return `<tr>
+      <td class="mono">${esc(k)}</td>
+      <td>${esc(b.focus || b.mode || "—")}</td>
+      <td><span class="badge ${b.archived ? "" : "warn"}">${esc(b.status)}</span></td>
+      <td class="num">${(b.queries || []).length}</td>
+      <td class="num">${(b.sources || []).length}</td>
+      <td class="num">${(b.candidates || []).length}</td>
+    </tr>`;
+  }).join("") : '<tr><td colspan="6">暂无研究路径</td></tr>';
+
+  const rereads = (STATE && STATE.rereads) || [];
+  const pendingRereads = rereads.filter(r => r.status === "pending");
+  const rbox = document.getElementById("rereadBox");
+  rbox.innerHTML = pendingRereads.length ? pendingRereads.map(r => `
+    <div style="margin-bottom:8px">
+      <strong>${esc(r.id)}</strong> · ${esc(r.reason || "")}
+      <div class="gap" style="margin-top:4px">
+        <button class="btn primary" onclick="decideReread('${esc(r.id)}','approved')">批准单次重读</button>
+        <button class="btn danger" onclick="decideReread('${esc(r.id)}','rejected')">拒绝</button>
+      </div>
+    </div>
+  `).join("") : "暂无待审批的原件重读请求。";
+
+  const evs = (rd && rd.snapshot && rd.snapshot.recent_events) || [];
+  document.getElementById("eventFeed").innerHTML = evs.length ? evs.slice(-20).reverse().map(ev =>
+    `<div style="padding:6px 0;border-bottom:1px solid #ecebe5">
+      <span class="mono">${esc(ev.path || "coord")}</span> · <strong>${esc(ev.type || "")}</strong>
+      <div class="head-meta">${esc(ev.detail || "")}</div>
+    </div>`
+  ).join("") : '<div class="head-meta">暂无事件记录</div>';
+}
+
+window.decideReread = async function(id, decision) {
   try {
-    await api("/api/intake/settings", {
-      method: "POST",
-      body: {
-        goal: $("setGoal").value,
-        scope: $("setScope").value,
-        verification: $("setVerif").value,
-        expected_version: state.draft.draft_version,
-      }
+    await api("POST", "/api/reread/decide", { id, decision });
+    showBanner(`原件重读 ${id} 已${decision === "approved" ? "批准" : "拒绝"}`);
+    await refreshAll();
+  } catch (err) { showBanner(err.message, "err"); }
+};
+
+document.getElementById("submitAlignBtn").addEventListener("click", async () => {
+  try {
+    await api("POST", "/api/align/decide", {
+      run: CURRENT_RUN,
+      topic: document.getElementById("alignTopic").value.trim(),
+      decision: document.getElementById("alignDecision").value,
+      note: document.getElementById("alignNote").value.trim(),
     });
-    showBanner("研究设置已保存。", "ok");
-    await loadState();
-  } catch (e) {
-    showBanner("保存设置失败：" + e.message, "err");
-  }
-};
+    document.getElementById("alignTopic").value = "";
+    document.getElementById("alignNote").value = "";
+    showBanner("需求对齐决定已落盘并写入事件流");
+    await refreshAll();
+  } catch (err) { showBanner(err.message, "err"); }
+});
 
-$("exportDraftBtn").onclick = async () => {
-  try {
-    const payload = MODE === "live" ? await api("/api/intake/export") : {
-      format: "mri-intake-draft-v2.3",
-      exported_at: new Date().toISOString(),
-      draft: state.draft,
-      summary: state.pending,
-    };
-    const blob = new Blob([JSON.stringify(payload, null, 2)], {type: "application/json"});
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = "mri-draft-export.json";
-    a.click();
-  } catch (e) {
-    showBanner("导出失败：" + e.message, "err");
-  }
-};
-
-$("importDraftInput").onchange = async e => {
-  const f = e.target.files[0];
-  if (!f) return;
-  try {
-    const exported = JSON.parse(await f.text());
-    await api("/api/intake/import-draft", {
-      method: "POST",
-      body: {exported, expected_version: state?.draft?.draft_version}
-    });
-    showBanner("已导入离线草稿（未自动确认，请核对后点击确认生效版本）。", "ok");
-    await loadState();
-  } catch (err) {
-    showBanner("导入草稿失败：" + err.message, "err");
-  }
-};
-
-// TAB 3: Swimlane Progress
-function buildWindows(lanes, collapse) {
-  const spans = lanes.flatMap(l => l.intervals || []).filter(iv => iv.length === 2).sort((a, b) => a[0] - b[0]);
-  if (!spans.length) return {windows: [], total: 0, collapsedMs: 0};
-  if (!collapse) {
-    const minT = spans[0][0], maxT = Math.max(...spans.map(s => s[1]), minT + 1000);
-    return {windows: [[minT, maxT]], total: maxT - minT, collapsedMs: 0};
-  }
-  const merged = [];
-  for (const [a, b] of spans) {
-    if (!merged.length || a > merged[merged.length - 1][1] + 60000) merged.push([a, b]);
-    else merged[merged.length - 1][1] = Math.max(merged[merged.length - 1][1], b);
-  }
-  let total = 0, collapsedMs = 0;
-  for (let i = 0; i < merged.length; i++) {
-    total += Math.max(merged[i][1] - merged[i][0], 1000);
-    if (i > 0) collapsedMs += Math.max(0, merged[i][0] - merged[i - 1][1]);
-  }
-  return {windows: merged, total: Math.max(total, 1000), collapsedMs};
-}
-
-function posInWindows(t, windows) {
-  let acc = 0;
-  for (const [a, b] of windows) {
-    if (t <= a) return acc;
-    if (t <= b) return acc + (t - a);
-    acc += Math.max(b - a, 1000);
-  }
-  return acc;
-}
-
-function renderProgress() {
-  const rd = state?.run_details;
-  const snap = customSnapshot || rd?.snapshot;
-  const sel = $("runSelector");
-  if (state?.runs?.length > 1) {
-    sel.hidden = false;
-    sel.innerHTML = state.runs.map(r => `<option value="${esc(r)}" ${r === state.active_run ? "selected" : ""}>${esc(r)}</option>`).join("");
-  } else {
-    sel.hidden = true;
-  }
-  $("playBtn").hidden = !replayMode;
-  $("scrubRange").hidden = !replayMode;
-  $("toggleClockBtn").textContent = collapseGaps ? "视图：折叠空档（切实际时钟）" : "视图：实际时钟（切折叠空档）";
-  $("toggleLineageBtn").textContent = showLineage ? "隐藏父子连线" : "显示父子连线";
-  $("laneLegend").innerHTML = Object.entries(PALETTE).map(([k, c]) => `<i class="dot" style="background:${c}"></i>${KIND_LABEL[k]}`).join("　");
-
-  if (!snap || !snap.lanes?.length) {
-    $("laneMeta").textContent = "尚无运行事件记录。";
-    $("lanechart").innerHTML = '<p class="muted">暂无泳道数据。启动研究或加载本地 `events.jsonl` 后显示。</p>';
-    $("laneAnomalies").hidden = true;
+// TAB 4: RESULTS
+function renderResults() {
+  const rd = STATE && STATE.run_details;
+  const delivs = (rd && rd.deliverables) || [];
+  const linksEl = document.getElementById("deliverableLinks");
+  const frame = document.getElementById("briefFrame");
+  if (!CURRENT_RUN) {
+    document.getElementById("resultMeta").textContent = "当前无研究轮次。";
+    linksEl.innerHTML = "";
+    frame.srcdoc = "<p style='padding:24px;color:#6e7773'>暂无可展示的结果简报。</p>";
     return;
   }
+  document.getElementById("resultMeta").textContent = `当前轮次：${CURRENT_RUN} · 可用交付 ${delivs.length} 项`;
+  const tok = encodeURIComponent(TOKEN);
+  linksEl.innerHTML = delivs
+    .filter(f => ["brief.html", "brief.pdf", "brief.md", "report.md", "research.html"].includes(f))
+    .map(f => `<a class="btn" style="text-decoration:none" target="_blank" href="/deliverable/${encodeURIComponent(CURRENT_RUN)}/${encodeURIComponent(f)}?token=${tok}">${esc(f)}</a>`)
+    .join("");
 
-  const {windows, total, collapsedMs} = buildWindows(snap.lanes, collapseGaps);
-  const ratio = replayMode ? (+$("scrubRange").value / 1000) : 1;
-  const cursorMs = total * ratio;
-  const modeLabel = replayMode ? "回放模式" : "实时模式（每 3 秒读取快照）";
-  $("laneMeta").textContent = `${modeLabel} · Run ${snap.run_id || "未知"} · 有效事件 ${snap.valid_events} · 最后更新 ${fmtTime(snap.last_occurred_at || snap.last_received_at)}` +
-    (collapseGaps && collapsedMs > 0 ? ` · 已折叠空档 ${fmtMins(collapsedMs)} 分钟` : "");
-
-  if (snap.anomalies?.length) {
-    $("laneAnomalies").hidden = false;
-    $("laneAnomalies").textContent = `日志提示（${snap.anomalies.length}）：` + snap.anomalies.slice(0, 3).map(a => `${a.kind}: ${a.detail}`).join("；");
+  if (MODE === "live" && delivs.includes("brief.html")) {
+    frame.removeAttribute("srcdoc");
+    frame.src = `/deliverable/${encodeURIComponent(CURRENT_RUN)}/brief.html?token=${tok}&ts=${Date.now()}`;
   } else {
-    $("laneAnomalies").hidden = true;
+    frame.src = "about:blank";
+    frame.srcdoc = "<p style='padding:24px;color:#6e7773'>当前轮次尚未生成 brief.html，点击上方「刷新 brief.html」即可生成。</p>";
   }
-
-  const chart = $("lanechart");
-  chart.innerHTML = "";
-  const head = document.createElement("div");
-  head.className = "laneRow head";
-  let ticks = "";
-  for (let i = 0; i < 8; i++) ticks += `<em style="left:${i * 12.5}%">${fmtMins(total * i / 8)}′</em>`;
-  head.innerHTML = `<b>分支 / 会话</b><div class="track">${ticks}</div><small>活跃时长</small>`;
-  chart.appendChild(head);
-
-  if (!selectedLaneId || !snap.lanes.some(l => l.id === selectedLaneId)) {
-    selectedLaneId = snap.lanes[0].id;
-  }
-  const relatedSet = new Set();
-  if (showLineage && selectedLaneId) {
-    for (const e of snap.edges || []) {
-      if (e.from === selectedLaneId) relatedSet.add(e.to);
-      if (e.to === selectedLaneId) relatedSet.add(e.from);
-    }
-  }
-
-  for (const lane of snap.lanes) {
-    const row = document.createElement("button");
-    row.className = "laneRow" + (lane.id === selectedLaneId ? " mark" : relatedSet.has(lane.id) ? " rel" : "");
-    let barsHtml = "";
-    let activeMs = 0;
-    for (const [a, b] of lane.intervals || []) {
-      const pa = posInWindows(a, windows);
-      const pb = Math.min(cursorMs, posInWindows(b, windows));
-      if (pa <= pb && total > 0) {
-        activeMs += Math.max(pb - pa, 0);
-        const left = (pa / total) * 100;
-        const width = Math.max(((pb - pa) / total) * 100, 0.5);
-        barsHtml += `<i style="background:${PALETTE[lane.kind] || '#006254'};left:${left}%;width:${width}%" title="${esc(fmtTime(a))} — ${esc(fmtTime(b))}"></i>`;
-      }
-    }
-    for (const [a] of windows.slice(1)) {
-      barsHtml += `<u style="left:${(posInWindows(a, windows) / total) * 100}%"></u>`;
-    }
-    if (replayMode) barsHtml += `<span class="cur" style="left:${ratio * 100}%"></span>`;
-    const flag = lane.needs_review ? " ⚠" : "";
-    const durTxt = lane.intervals?.length ? `${fmtMins(activeMs)} 分` : lane.status;
-    row.innerHTML = `<b>${esc(lane.title || lane.id)}${flag}</b><div class="track">${barsHtml}</div><small>${esc(durTxt)}</small>`;
-    row.onclick = () => { selectedLaneId = lane.id; renderProgress(); };
-    chart.appendChild(row);
-  }
-  $("laneCursor").textContent = replayMode ? `回放至 ${fmtMins(cursorMs)} / ${fmtMins(total)} 分钟` : `截至最后记录`;
-  renderBranchDetails(snap);
 }
 
-function renderBranchDetails(snap) {
-  const lane = snap.lanes.find(l => l.id === selectedLaneId);
-  if (!lane) return;
-  const branch = state?.run_details?.branches?.[lane.id];
-  const metersHtml = Object.values(lane.meters || {}).map(m =>
-    `<li><code>${esc(m.meter)}</code> · 调用 ${m.totals.calls ?? "未知"} · 命中 ${m.totals.search_hits ?? "未知"} · 已读 ${m.totals.read ?? "未知"} · 下载 ${m.totals.downloaded ?? "未知"} · 归档 ${m.totals.archived ?? "未知"}</li>`
-  ).join("") || "<li>暂无计数（未知）</li>";
-
-  let html = `<p><strong>${esc(lane.title || lane.id)}</strong> · 状态 <span class="tag">${esc(lane.status)}</span> · 输入版本 ${esc(lane.input_version ?? "未知")}</p>
-    <p class="muted">${esc(lane.last_detail || "无附加说明")}</p>
-    <h3>计量统计（按来源分别计数）</h3><ul>${metersHtml}</ul>`;
-  if (branch) {
-    html += `<h3>允许输入与任务</h3>
-      <p><small>主输入：${esc(branch.primary.join("、") || "无")} · 辅助：${esc(branch.assist.join("、") || "无")}</small><br>
-      ${esc((branch.allowed_inputs || []).join(" | "))}</p>
-      <p><small>停止理由：${esc(branch.stop_reason || "未结束")} · 缺口：${esc((branch.gaps || []).join("；") || "无")}</small></p>`;
-    if (branch.sources?.length) {
-      html += `<h3>已归档来源（${branch.sources.length}）</h3><ul>` + branch.sources.map(s =>
-        `<li>${esc(s.id)} · ${esc(s.title)} <small>[${esc((s.access_levels || []).join(", ") || "仅题录")}]</small></li>`
-      ).join("") + `</ul>`;
-    }
-    if (branch.candidates?.length) {
-      html += `<h3>原始候选（${branch.candidates.length}）</h3><ul>` + branch.candidates.map(c =>
-        `<li>${esc(c.id)} · ${esc(c.label)} (${esc(c.basis)})</li>`
-      ).join("") + `</ul>`;
-    }
-  }
-  $("branchDetailBox").innerHTML = html;
-
-  const parents = (snap.edges || []).filter(e => e.to === lane.id);
-  const children = (snap.edges || []).filter(e => e.from === lane.id);
-  $("lineageDetailBox").innerHTML = `
-    <h3>上游父分支 / 依据（${parents.length}）</h3>
-    ${parents.length ? "<ul>" + parents.map(e => `<li><strong>${esc(e.from)}</strong> → ${esc(e.to)} · ${esc(e.reason || "显式继承")}</li>`).join("") + "</ul>" : '<p class="muted">无上游依赖（首轮或独立节点）。</p>'}
-    <h3>下游派生分支（${children.length}）</h3>
-    ${children.length ? "<ul>" + children.map(e => `<li>${esc(e.from)} → <strong>${esc(e.to)}</strong> · ${esc(e.reason || "")}</li>`).join("") + "</ul>" : '<p class="muted">暂无下游追查分支。</p>'}
-    <h3>关联依据引用</h3>
-    <p class="muted">${esc((lane.refs || []).join("、") || "无")}</p>`;
-}
-
-$("toggleClockBtn").onclick = () => { collapseGaps = !collapseGaps; renderProgress(); };
-$("toggleLineageBtn").onclick = () => { showLineage = !showLineage; renderProgress(); };
-$("scrubRange").oninput = () => { if (replayTimer) { clearInterval(replayTimer); replayTimer = null; $("playBtn").textContent = "播放回放"; } renderProgress(); };
-$("playBtn").onclick = () => {
-  if (replayTimer) { clearInterval(replayTimer); replayTimer = null; $("playBtn").textContent = "播放回放"; return; }
-  if (+$("scrubRange").value >= 1000) $("scrubRange").value = 0;
-  $("playBtn").textContent = "暂停";
-  replayTimer = setInterval(() => {
-    $("scrubRange").value = Math.min(1000, +$("scrubRange").value + 10);
-    renderProgress();
-    if (+$("scrubRange").value >= 1000) { clearInterval(replayTimer); replayTimer = null; $("playBtn").textContent = "播放回放"; }
-  }, 80);
-};
-$("localLogInput").onchange = async e => {
-  const f = e.target.files[0];
-  if (!f) return;
+document.getElementById("exportHtmlBtn").addEventListener("click", async () => {
   try {
-    const txt = await f.text();
-    if (f.name.endsWith(".json")) {
-      customSnapshot = JSON.parse(txt);
-    } else {
-      // Minimal client-side JSONL replay parser
-      const lanes = new Map(), edges = [];
-      for (const line of txt.split(/\r?\n/)) {
-        if (!line.trim()) continue;
-        const ev = JSON.parse(line);
-        if (!lanes.has(ev.path)) lanes.set(ev.path, {id: ev.path, title: ev.title || ev.path, kind: ev.kind || "search", status: ev.type, intervals: [], parents: [], refs: [], meters: {}, last_detail: ""});
-        const l = lanes.get(ev.path);
-        l.status = ev.type;
-        if (ev.detail) l.last_detail = ev.detail;
-        if (ev.occurred_at) {
-          if (ev.type === "started" || ev.type === "resumed" || !l.intervals.length) l.intervals.push([ev.occurred_at, ev.occurred_at]);
-          else l.intervals[l.intervals.length - 1][1] = Math.max(l.intervals[l.intervals.length - 1][1], ev.occurred_at);
-        }
-        for (const p of ev.parents || []) edges.push({from: p, to: ev.path, reason: ev.detail || ""});
-      }
-      customSnapshot = {run_id: f.name, valid_events: txt.trim().split(/\r?\n/).length, lanes: Array.from(lanes.values()), edges, anomalies: []};
-    }
-    replayMode = true;
-    renderProgress();
-    showBanner(`已加载本地事件文件：${f.name}（回放模式）`, "ok");
-  } catch (err) {
-    showBanner("解析本地事件失败：" + err.message, "err");
-  }
-};
+    await api("POST", "/api/deliverables/export", { run: CURRENT_RUN, pdf: false });
+    showBanner("brief.html 已刷新");
+    await refreshAll();
+  } catch (err) { showBanner(err.message, "err"); }
+});
 
-// TAB 4: Pending Decisions
-function renderPending() {
-  const rereads = state?.rereads || [];
-  const invals = state?.run_details?.invalidations || [];
-  const reqs = (state?.draft?.requests || []).filter(r => r.status === "open");
-  const openCount = rereads.filter(r => r.status === "requested").length + invals.length;
-  $("pendingCount").textContent = openCount;
-  $("pendingCount").hidden = openCount === 0;
-
-  $("rereadList").innerHTML = rereads.length ? rereads.map(r => `
-    <div class="item">
-      <div class="row"><strong>${esc(r.id)} · ${esc(r.artifact_id)} · ${esc(r.operation)}</strong><span class="tag ${r.status === "requested" ? "warn" : ""}">${esc(r.status)}</span></div>
-      <p><small>范围：${esc(r.scope)} · 原因：${esc(r.reason)} · 影响：${esc(r.impact)}</small></p>
-      ${r.status === "requested" && MODE === "live" ? `<div class="row">
-        <button class="solid" onclick="decideReread('${esc(r.id)}','approved')">批准本次重读</button>
-        <button onclick="decideReread('${esc(r.id)}','declined')">拒绝（不阻断无关分支）</button>
-      </div>` : ""}
-    </div>`).join("") : '<p class="muted">当前无原件重读申请。</p>';
-
-  $("invalidationList").innerHTML = invals.length ? invals.map(inv => `
-    <div class="item">
-      <strong>${esc(inv.entry_id)}</strong> · ${esc(inv.reason)}<br>
-      <small>受影响分支：${esc((inv.affected_routes || []).join("、") || "无")} · 受影响候选：${esc((inv.affected_candidates || []).join("、") || "无")} · 保留文献：${esc((inv.retained_literature_ids || []).length)} 条</small>
-    </div>`).join("") : '<p class="muted">当前无失效记录。</p>';
-
-  $("requestList").innerHTML = reqs.length ? reqs.map(r => `
-    <div class="item"><strong>${esc(r.id)}</strong> · ${esc(r.request)}<br><small>影响：${esc(r.impact)} · 成本：${esc(r.cost || "未知")}</small></div>
-  `).join("") : '<p class="muted">当前无可选补充建议。</p>';
-}
-
-window.decideReread = async (id, decision) => {
+document.getElementById("exportPdfBtn").addEventListener("click", async () => {
   try {
-    await api("/api/reread/decide", {method: "POST", body: {id, decision}});
-    showBanner(`重读申请 ${id} 已${decision === "approved" ? "批准" : "拒绝"}。`, "ok");
-    await loadState();
-  } catch (e) {
-    showBanner("操作失败：" + e.message, "err");
-  }
-};
+    const res = await api("POST", "/api/deliverables/export", { run: CURRENT_RUN, pdf: true });
+    showBanner(res.pdf_status === "exported" ? "brief.pdf 已导出" : (res.hint || "已完成 HTML 刷新"));
+    await refreshAll();
+  } catch (err) { showBanner(err.message, "err"); }
+});
 
-// TAB 5: Deliverables & Traceability
-function renderDeliverables() {
-  const rd = state?.run_details;
-  const rname = state?.active_run;
-  const delivs = rd?.deliverables || [];
-  $("deliverableLinks").innerHTML = delivs.length && MODE === "live"
-    ? delivs.map(f => `<a class="tag" target="_blank" rel="noopener noreferrer" href="/deliverable/${encodeURIComponent(rname)}/${encodeURIComponent(f)}?token=${encodeURIComponent(TOKEN)}">${esc(f)} ↗</a>`).join("")
-    : '<p class="muted">暂无可打开的本地交付文件。</p>';
-
-  const rep = rd?.report_summary;
-  if (!rep) {
-    $("traceabilityBox").innerHTML = '<p class="muted">尚未生成正式报告。</p>';
+// TAB 5: METRICS
+function renderMetrics() {
+  const runs = (METRICS && METRICS.runs) || [];
+  const cur = runs.find(r => r.run === CURRENT_RUN) || runs[0];
+  const warnEl = document.getElementById("metricsWarn");
+  const cardsEl = document.getElementById("metricCards");
+  if (!cur) {
+    warnEl.hidden = true;
+    cardsEl.innerHTML = '<div class="head-meta">暂无可统计的轮次数据。</div>';
     return;
   }
-  const sn = rep.intake_snapshot;
-  let html = `<p>${esc(rep.summary)}</p>
-    <p class="muted">资料修订 rev ${esc(rep.revision)} · 复核模式 ${esc(rep.review_mode || "未记录")}${sn ? ` · 生效快照 v${esc(sn.snapshot_version)} (${esc(sn.snapshot_sha256.slice(0, 12))})` : ""}</p>`;
-  if (rep.priorities?.length) {
-    html += `<h3>优先验证方向</h3><table><thead><tr><th>候选</th><th>依据与理由</th><th>引用条目</th><th>下一步核对</th></tr></thead><tbody>` +
-      rep.priorities.map(p => `<tr><td>${esc(p.candidate_id)}</td><td>${esc(p.reason)}</td><td>${esc([...p.fact_ids, ...p.observation_ids, ...p.evidence_ids].join("、"))}</td><td>${esc(p.next_check)}</td></tr>`).join("") +
-      `</tbody></table>`;
+  if (cur.snippet_warning) {
+    warnEl.hidden = false;
+    warnEl.innerHTML = `<strong>证据深度预警：</strong>轮次 <code>${esc(cur.run)}</code> 中 <code>search_snippet</code> 占比达 <strong>${(cur.snippet_ratio * 100).toFixed(1)}%</strong>，建议对核心优先项补充全文回读。`;
   } else {
-    html += `<p class="muted">本轮无优先验证项。</p>`;
+    warnEl.hidden = true;
   }
-  if (rep.premise_checks?.length) {
-    html += `<h3>关键前提复核</h3><ul>` + rep.premise_checks.map(p =>
-      `<li>${esc(p.candidate_id)} (${esc(p.tier)}) · 前提 ${esc(p.key_premise_ids.join("、"))} · 撤去后：${esc(p.without_premise_outcome)} · 独立依据：${esc(p.independent_sources.join("、") || "无")}</li>`
-    ).join("") + `</ul>`;
-  }
-  $("traceabilityBox").innerHTML = html;
+
+  cardsEl.innerHTML = `
+    <div class="stat-box"><small>检索总次数</small><b>${cur.queries}</b></div>
+    <div class="stat-box"><small>来源 / 证据</small><b>${cur.sources} / ${cur.evidence_total}</b></div>
+    <div class="stat-box"><small>盲审分歧率</small><b>${(cur.blind_review.divergence_rate * 100).toFixed(1)}%</b></div>
+    <div class="stat-box"><small>候选（优先）</small><b>${cur.candidates_total} (${(cur.tiers && cur.tiers.priority) || 0})</b></div>
+    <div class="stat-box"><small>总墙钟耗时</small><b>${cur.timings.total_wall_seconds != null ? cur.timings.total_wall_seconds + "s" : "—"}</b></div>
+  `;
+
+  const palette = { full_text: "#1e4d45", section: "#2563eb", abstract: "#b45309", metadata: "#94a3b8", search_snippet: "#cbd5e1" };
+  const totalEv = Math.max(1, cur.evidence_total);
+  const segs = Object.entries(cur.evidence_levels || {}).map(([k, v]) =>
+    `<div class="bar-seg" style="width:${(v/totalEv*100).toFixed(1)}%;background:${palette[k]||'#94a3b8'}" title="${esc(k)}: ${v}"></div>`
+  ).join("");
+  const leg = Object.entries(cur.evidence_levels || {}).map(([k, v]) =>
+    `<span class="badge muted" style="margin-right:6px">${esc(k)}: ${v}</span>`
+  ).join("");
+  document.getElementById("evDepthBar").innerHTML = `<div class="bar-track">${segs}</div><div>${leg || "无证据记录"}</div>`;
+
+  const tools = Object.entries(cur.tools || {});
+  document.getElementById("toolDistBody").innerHTML = tools.length
+    ? tools.map(([k, v]) => `<tr><td class="mono">${esc(k)}</td><td class="num">${v}</td></tr>`).join("")
+    : '<tr><td colspan="2">暂无工具调用记录</td></tr>';
+
+  const models = Object.entries(cur.models || {});
+  const totalM = models.reduce((a, [, v]) => a + v, 0) || 1;
+  document.getElementById("modelDistBody").innerHTML = models.length
+    ? models.map(([k, v]) => `<tr><td>${esc(k)}</td><td class="num">${v}</td><td class="num">${(v/totalM*100).toFixed(0)}%</td></tr>`).join("")
+    : '<tr><td colspan="3">暂无模型回执记录</td></tr>';
+
+  document.getElementById("runCompareBody").innerHTML = runs.map(r => `
+    <tr>
+      <td class="mono">${esc(r.run)}</td>
+      <td class="num">${r.queries}</td>
+      <td class="num">${r.evidence_total}</td>
+      <td class="num">${(r.snippet_ratio * 100).toFixed(0)}%</td>
+      <td class="num">${(r.blind_review.divergence_rate * 100).toFixed(0)}%</td>
+      <td class="num">${r.timings.total_wall_seconds != null ? r.timings.total_wall_seconds : "—"}</td>
+    </tr>
+  `).join("");
 }
 
-$("refreshBtn").onclick = loadState;
-$("runSelector").onchange = async () => {
-  if (MODE !== "live") return;
-  const rname = $("runSelector").value;
-  state.active_run = rname;
-  state.run_details = await api("/api/events?run=" + encodeURIComponent(rname));
-  customSnapshot = null;
-  renderProgress();
-  renderPending();
-  renderDeliverables();
-};
-
-// Start 3-second polling in live mode
-loadState();
-if (MODE === "live") {
-  pollTimer = setInterval(async () => {
-    if (replayMode || !state?.active_run) return;
-    try {
-      state.run_details = await api("/api/events?run=" + encodeURIComponent(state.active_run));
-      renderProgress();
-    } catch (_) {}
-  }, 3000);
-}
+document.getElementById("refreshBtn").addEventListener("click", refreshAll);
+refreshAll();
 </script>
 </body>
 </html>

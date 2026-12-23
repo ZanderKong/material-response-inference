@@ -9,6 +9,7 @@ import research_data as rd
 import project
 import intake as intake_mod
 import events as events_mod
+import doc_render
 from project import digest, once, replace_text
 from research_data import check_schema, json_text, load_json, require
 
@@ -818,6 +819,8 @@ def publish(run, report, create=False):
             replace_text(run/"report.md",text)
         if not (run/"brief.md").exists():
             replace_text(run/"brief.md",brief_text)
+        if not (run/"brief.html").exists():
+            doc_render.render_run_brief(run)
         once(run/"audit/final-sha256.json",seal)
     require(load_json(run/"audit/review-index.json")==mapping and load_json(run/"report.json")==report and load_json(run/"review.json")==report["review"] and
             load_json(run/"audit/final-sha256.json")==seal and (run/"report.md").read_text(encoding="utf-8")==text and
@@ -864,6 +867,7 @@ def main():
         "finalize": ("input",),
         "validate": (),
         "brief": (),
+        "brief-html": (),
         "progress": ("input",),
         "extend": ("input", "destination"),
         "citations": (),
@@ -901,6 +905,9 @@ def main():
                 sub.add_argument("input", type=Path, nargs="?", default=None)
             else:
                 sub.add_argument(extra, type=Path)
+        if action == "brief-html":
+            sub.add_argument("--blocks", type=Path, default=None)
+            sub.add_argument("--pdf", action="store_true")
     args = parser.parse_args()
     action, root = args.action, args.directory
     try:
@@ -1075,6 +1082,8 @@ def main():
             brief_text = render_brief(load_json(root / "report.json"), read_plan(root))
             replace_text(root / "brief.md", brief_text)
             result = {"path": str(root / "brief.md"), "chars": len(brief_text)}
+        elif action == "brief-html":
+            result = doc_render.render_run_brief(root, blocks_path=args.blocks, export_pdf=args.pdf)
         elif action == "events-snapshot":
             result = events_mod.load_snapshot(root)
         else:

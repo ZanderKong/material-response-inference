@@ -9,15 +9,20 @@ import re
 import secrets
 from urllib.parse import parse_qs, urlparse
 
+import doc_render
 import events as events_mod
 import intake as intake_mod
+import metrics as metrics_mod
 import project
 import research_data as rd
+import tools_registry
 import workflow
 
 
 ASSETS_DIR = Path(__file__).resolve().parent.parent / "assets"
-SAFE_DELIVERABLE = re.compile(r"^(?:report\.md|report\.json|review\.json|research\.html|views\.html|path-P[1-9][0-9]*\.json)$")
+SAFE_DELIVERABLE = re.compile(
+    r"^(?:report\.md|report\.json|review\.json|brief\.md|brief\.html|brief\.pdf|research\.html|views\.html|path-P[1-9][0-9]*\.json)$"
+)
 SAFE_RUN_NAME = re.compile(r"^[A-Za-z0-9._-]{1,80}$")
 MAX_BODY_BYTES = 25 * 1024 * 1024  # 25 MB upload cap
 
@@ -194,7 +199,7 @@ def export_offline_html(project_root, out_path, *, run_dir=None):
     return {"exported": str(out), "mode": "offline", "has_draft": state["has_draft"]}
 
 
-def make_handler(project_root, token, explicit_run=None):
+def make_handler(project_root, token, explicit_run=None, *, registry_path=None, keyring_backend=None):
     project_root = Path(project_root).resolve()
 
     class WorkspaceHandler(BaseHTTPRequestHandler):
@@ -265,7 +270,7 @@ def make_handler(project_root, token, explicit_run=None):
                 self.send_header("X-Content-Type-Options", "nosniff")
                 self.send_header(
                     "Content-Security-Policy",
-                    "default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; frame-ancestors 'none'",
+                    "default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; frame-src 'self'; connect-src 'self'; frame-ancestors 'none'",
                 )
                 self.end_headers()
                 self.wfile.write(html)
@@ -287,6 +292,30 @@ def make_handler(project_root, token, explicit_run=None):
 
                 if path == "/api/intake/export":
                     return self._send_json(200, intake_mod.export_draft(project_root))
+
+                if path == "/api/tools":
+                    desc_id = (qs.get("describe") or [""])[0].strip()
+                    if desc_id:
+                        return self._send_json(
+                            200,
+                            tools_registry.describe_tool(
+                                desc_id, registry_path=registry_path, keyring_backend=keyring_backend
+                            ),
+                        )
+                    return self._send_json(
+                        200,
+                        {
+                            "tools": tools_registry.list_tools(
+                                registry_path=registry_path, keyring_backend=keyring_backend
+                            )
+                        },
+                    )
+
+                if path == "/api/metrics":
+                    return self._send_json(
+                        200,
+                        metrics_mod.collect_project_metrics(project_root, explicit_run=explicit_run),
+                    )
 
                 if path.startswith("/artifact/"):
                     art_id = path[len("/artifact/"):]
@@ -321,8 +350,11 @@ def make_handler(project_root, token, explicit_run=None):
                     target = _resolve_within(runs[rname], runs[rname] / fname)
                     raw = target.read_bytes()
                     ctype, _ = mimetypes.guess_type(target.name)
+                    ctype = ctype or "text/plain"
+                    if target.suffix.lower() in (".html", ".htm", ".md", ".json", ".txt"):
+                        ctype = f"{ctype}; charset=utf-8"
                     self.send_response(200)
-                    self.send_header("Content-Type", (ctype or "text/plain") + "; charset=utf-8")
+                    self.send_header("Content-Type", ctype)
                     self.send_header("Content-Length", str(len(raw)))
                     self.send_header("X-Content-Type-Options", "nosniff")
                     self.end_headers()
@@ -413,20 +445,98 @@ def make_handler(project_root, token, explicit_run=None):
                         approved_scope=body.get("approved_scope"),
                         decided_by="user_ui",
                     )
+                elif path == "/api/tools":
+                    res = tools_registry.add_tool(body, registry_path=registry_path)
+                elif path == "/api/tools/key":
+                    res = tools_registry.set_key(
+                        body.get("tool_id", ""),
+                        body.get("secret", ""),
+                        keyring_backend=keyring_backend,
+                    )
+                elif path == "/api/align/decide":
+                    runs = _discover_runs(project_root, explicit_run)
+                    rname = body.get("run") or next(iter(runs), None)
+                    if not rname or rname not in runs:
+                        return self._send_json(404, {"error": f"未知研究轮次 {rname}"})
+                    run_dir = runs[rname]
+                    decision = str(body.get("decision", "")).strip()
+                    topic = str(body.get("topic", "")).strip()
+                    if not decision or not topic:
+                        raise ValueError("topic 与 decision 为必填项")
+                    record = {
+                        "id": body.get("id") or f"align-{events_mod.now_ms()}",
+                        "topic": topic,
+                        "decision": decision,
+                        "note": str(body.get("note", "")).strip(),
+                        "decided_by": "user_ui",
+                        "decided_at": events_mod.now_ms(),
+                    }
+                    align_log = run_dir / "audit" / "align-decisions.jsonl"
+                    align_log.parent.mkdir(parents=True, exist_ok=True)
+                    with align_log.open("a", encoding="utf-8") as fh:
+                        fh.write(json.dumps(record, ensure_ascii=False) + "\n")
+                    events_mod.append_events(run_dir, {
+                        "event_id": record["id"],
+                        "path": "coord",
+                        "kind": "coord",
+                        "type": "update",
+                        "occurred_at": record["decided_at"],
+                        "source": "workflow",
+                        "detail": f"需求对齐确认：{topic} -> {decision}",
+                    })
+                    res = record
+                elif path == "/api/deliverables/export":
+                    runs = _discover_runs(project_root, explicit_run)
+                    rname = body.get("run") or next(iter(runs), None)
+                    if not rname or rname not in runs:
+                        return self._send_json(404, {"error": f"未知研究轮次 {rname}"})
+                    run_dir = runs[rname]
+                    export_pdf = bool(body.get("pdf", False))
+                    res = doc_render.render_run_brief(run_dir, export_pdf=export_pdf)
                 else:
                     return self._send_json(404, {"error": "未知写入接口"})
                 return self._send_json(200, res)
             except intake_mod.ConflictError as exc:
                 return self._send_json(409, {"error": str(exc), "diff": exc.diff})
-            except (ValueError, OSError, KeyError, TypeError) as exc:
+            except (ValueError, OSError, KeyError, TypeError, RuntimeError) as exc:
+                return self._send_json(400, {"error": str(exc)})
+
+        def do_DELETE(self):
+            if not self._check_host():
+                return self._send_json(403, {"error": "非法 Host 头"})
+            if not self._check_origin():
+                return self._send_json(403, {"error": "拒绝跨域写入"})
+            if not self._check_token():
+                return self._send_json(401, {"error": "缺少或无效的会话令牌"})
+            parsed = urlparse(self.path)
+            path = parsed.path
+            qs = parse_qs(parsed.query)
+            try:
+                body = self._read_json_body() if int(self.headers.get("Content-Length", "0") or "0") > 0 else {}
+                if path == "/api/tools":
+                    tid = (qs.get("id") or [body.get("id", "")])[0].strip()
+                    res = tools_registry.remove_tool(tid, registry_path=registry_path)
+                elif path == "/api/tools/key":
+                    tid = (qs.get("tool_id") or [body.get("tool_id", "")])[0].strip()
+                    res = tools_registry.delete_key(tid, keyring_backend=keyring_backend)
+                else:
+                    return self._send_json(404, {"error": "未知删除接口"})
+                return self._send_json(200, res)
+            except (ValueError, OSError, KeyError, TypeError, RuntimeError) as exc:
                 return self._send_json(400, {"error": str(exc)})
 
     return WorkspaceHandler
 
 
-def create_server(project_root, *, port=0, explicit_run=None, token=None):
+def create_server(project_root, *, port=0, explicit_run=None, token=None, registry_path=None, keyring_backend=None):
     tok = token or secrets.token_urlsafe(24)
-    handler = make_handler(project_root, tok, explicit_run=explicit_run)
+    handler = make_handler(
+        project_root,
+        tok,
+        explicit_run=explicit_run,
+        registry_path=registry_path,
+        keyring_backend=keyring_backend,
+    )
     httpd = ThreadingHTTPServer(("127.0.0.1", port), handler)
     actual_port = httpd.server_address[1]
     return httpd, actual_port, tok

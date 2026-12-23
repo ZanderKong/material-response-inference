@@ -17,6 +17,9 @@
 !/.agents/skills/material-response-inference/assets/
 !/.agents/skills/material-response-inference/references/
 !/.agents/skills/material-response-inference/scripts/
+!/tools/
+/tools/*
+!/tools/chemkit/
 
 # Local environments, cases, credentials and research outputs
 .DS_Store
